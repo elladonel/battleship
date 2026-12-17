@@ -10,6 +10,7 @@ test('forced-colors gives the board contrasting fills and keeps its markers', ()
   assert.ok(forced);
   assert.match(forced, /\.cell, \.swatch\s*\{[^}]*forced-color-adjust: none;[^}]*background: Canvas;/);
   assert.match(forced, /\[data-state="ship"\][^{]+\{[^}]*background: CanvasText;/);
+  assert.match(forced, /\.cell\[data-state="hit"\]\s*\{[^}]*background: Canvas;/);
   assert.match(forced, /\[data-state="hit"\]::after,[^{]*\[data-state="sunk"\]::after[^{]+\{[^}]*color: currentColor;/);
   assert.match(forced, /\[data-state="miss"\]::after[^{]+\{[^}]*background: CanvasText;/);
   assert.match(forced, /\.cell\.preview-ok\s*\{[^}]*border:[^;]*dashed/);

@@ -218,6 +218,7 @@ h1 {
     border-color: CanvasText;
     color: Canvas;
   }
+  .cell[data-state="hit"] { background: Canvas; }
   .cell[data-state="hit"]::after, .cell[data-state="sunk"]::after, .swatch.hit::after {
     color: currentColor;
   }
