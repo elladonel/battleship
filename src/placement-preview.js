@@ -16,6 +16,7 @@ export function createPlacementPreview() {
         cells.keyboard = null;
       } else {
         latest = detail ? 'pointer' : 'keyboard';
+        if (latest === 'pointer') cells.keyboard = null;
         cells[latest] = cell;
       }
     },

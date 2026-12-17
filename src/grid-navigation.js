@@ -8,6 +8,10 @@ export function moveGridFocus(event, from, focusCell) {
   focusCell(next);
 }
 
-export function bindGridNavigation(grid, focusCell) {
-  grid.addEventListener('keydown', event => moveGridFocus(event, grid.position, focusCell));
+export function bindGridNavigation(grid, focusCell, redirect) {
+  grid.addEventListener('keydown', event => moveGridFocus(event, grid.position, next => {
+    const target = redirect?.();
+    if (target) target.focusCell(target.grid.position);
+    else focusCell(next);
+  }));
 }

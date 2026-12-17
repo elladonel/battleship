@@ -29,3 +29,20 @@ test('a focused grid consumes arrows locally and leaves activation keys alone', 
   assert.equal(send(' '), true);
   assert.deepEqual(focused, [13, 23]);
 });
+
+test('an inactive grid sends arrows to the target grid’s last focused cell', () => {
+  const grid = new EventTarget();
+  grid.position = 25;
+  const focused = [];
+  let target = {
+    grid: { position: 14 },
+    focusCell: cell => focused.push(['opponent', cell]),
+  };
+  bindGridNavigation(grid, cell => focused.push(['player', cell]), () => target);
+  const send = key => grid.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key }));
+  assert.equal(send('Enter'), true);
+  assert.equal(send('ArrowRight'), false);
+  target = null;
+  assert.equal(send('ArrowRight'), false);
+  assert.deepEqual(focused, [['opponent', 14], ['player', 26]]);
+});

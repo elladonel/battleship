@@ -34,9 +34,14 @@ function setText(element, message) {
   if (element.textContent !== message) element.textContent = message;
 }
 
+function inBattle() {
+  return game.phase === 'player' || game.phase === 'ai';
+}
+
 function buildGrid(id, onCell, preview) {
   const grid = find(id);
   const buttons = [];
+  const inactive = () => preview && inBattle();
   let hoveredCell = null;
   function label(message) {
     const element = document.createElement('span');
@@ -55,7 +60,14 @@ function buildGrid(id, onCell, preview) {
     button.dataset.cell = cell;
     button.tabIndex = -1;
     if (preview) {
+      button.addEventListener('mousedown', event => {
+        if (inactive()) event.preventDefault();
+      });
       button.addEventListener('click', event => {
+        if (inactive()) {
+          if (!opponent.grid.contains(document.activeElement)) status.focus();
+          return;
+        }
         placementPreview.activate(event, cell);
         onCell(cell);
       });
@@ -63,10 +75,11 @@ function buildGrid(id, onCell, preview) {
       bindShotInput(button, () => onCell(cell), blocked => explainIgnoredShot(cell, blocked));
     }
     button.addEventListener('focus', () => {
+      if (inactive()) return;
       buttons[grid.position].tabIndex = -1;
       grid.position = cell;
       button.tabIndex = 0;
-      if (preview) updatePreview('keyboard', cell);
+      if (preview && button.matches(':focus-visible')) updatePreview('keyboard', cell);
     });
     const pointAtCell = event => {
       if (event.pointerType === 'touch') return;
@@ -75,15 +88,15 @@ function buildGrid(id, onCell, preview) {
     };
     button.addEventListener('pointerenter', pointAtCell);
     button.addEventListener('pointermove', pointAtCell);
+    button.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch') return;
+      hoveredCell = null;
+      if (preview) updatePreview('pointer', null);
+    });
     buttons.push(button);
     grid.append(button);
   }
   grid.position = 0;
-  grid.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'touch') return;
-    hoveredCell = null;
-    if (preview) updatePreview('pointer', null);
-  });
   if (preview) {
     grid.addEventListener('focusout', () => updatePreview('keyboard', null));
   }
@@ -91,7 +104,7 @@ function buildGrid(id, onCell, preview) {
     buttons[cell].focus();
     if (preview) updatePreview('keyboard', cell);
   }
-  bindGridNavigation(grid, focusCell);
+  bindGridNavigation(grid, focusCell, () => inactive() ? opponent : null);
   return {
     grid,
     buttons,
