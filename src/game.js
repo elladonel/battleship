@@ -1,11 +1,11 @@
 import { chooseShot, createAI, recordShot } from './ai.js';
-import { createBoard, FLEET, fire, fleetSunk, randomBoard } from './board.js';
+import { createBoard, DEVIN_FLEET, fire, fleetSunk, randomBoard } from './board.js';
 
 export function createGame() {
   return {
     phase: 'setup',
     player: createBoard(),
-    opponent: createBoard(),
+    opponent: createBoard(DEVIN_FLEET),
     ai: null,
     winner: null,
     lastPlayer: null,
@@ -14,8 +14,8 @@ export function createGame() {
 }
 
 export function startGame(game, difficulty, random = Math.random) {
-  if (game.phase !== 'setup' || game.player.ships.size !== FLEET.length) return false;
-  game.opponent = randomBoard(random);
+  if (game.phase !== 'setup' || game.player.ships.size !== game.player.fleet.length) return false;
+  game.opponent = randomBoard(random, DEVIN_FLEET);
   game.ai = createAI(difficulty);
   game.phase = 'player';
   return true;

@@ -1,27 +1,44 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chooseShot, createAI, recordShot } from '../src/ai.js';
-import { CELLS, createBoard, FLEET, fire, fleetSunk, placeShip, randomBoard } from '../src/board.js';
+import { CAL_FLEET, CELLS, createBoard, DEVIN_FLEET, fire, fleetSunk, placeShip, randomBoard } from '../src/board.js';
 import { aiTurn, createGame, playerTurn, startGame } from '../src/game.js';
 
 test('placement rejects edges, overlaps and duplicates but allows touching', () => {
   const board = createBoard();
-  assert.equal(placeShip(board, 'Carrier', 8), false);
-  assert.equal(placeShip(board, 'Carrier', 60, true), false);
-  assert.equal(placeShip(board, 'Carrier', -1), false);
-  assert.equal(placeShip(board, 'Carrier', 0), true);
-  assert.equal(placeShip(board, 'Carrier', 10), false);
-  assert.equal(placeShip(board, 'Destroyer', 4, true), false);
-  assert.equal(placeShip(board, 'Destroyer', 5, true), true);
-  assert.deepEqual(board.ships.get('Destroyer').cells, [5, 15]);
+  assert.equal(placeShip(board, 'Devin Cloud', 8), false);
+  assert.equal(placeShip(board, 'Devin Cloud', 60, true), false);
+  assert.equal(placeShip(board, 'Devin Cloud', -1), false);
+  assert.equal(placeShip(board, 'Devin Cloud', 0), true);
+  assert.equal(placeShip(board, 'Devin Cloud', 10), false);
+  assert.equal(placeShip(board, 'Devin Review', 4, true), false);
+  assert.equal(placeShip(board, 'Devin Review', 5, true), true);
+  assert.deepEqual(board.ships.get('Devin Review').cells, [5, 15]);
 });
 
 test('random placement produces complete fleets without overlaps', () => {
-  for (const random of [() => 0, () => 0.999, Math.random]) {
-    const ships = [...randomBoard(random).ships.values()];
-    assert.equal(ships.length, FLEET.length);
-    assert.equal(new Set(ships.flatMap(ship => ship.cells)).size, 17);
+  for (const fleet of [CAL_FLEET, DEVIN_FLEET]) {
+    for (const random of [() => 0, () => 0.999, Math.random]) {
+      const ships = [...randomBoard(random, fleet).ships.values()];
+      assert.deepEqual(ships.map(({ name, cells }) => ({ name, length: cells.length })), fleet);
+      assert.equal(new Set(ships.flatMap(ship => ship.cells)).size, 17);
+    }
   }
+});
+
+test('Cal and Devin have distinct themed fleets with matching lengths', () => {
+  const game = createGame();
+  assert.deepEqual(game.player.fleet.map(ship => ship.name), [
+    'Devin Cloud', 'Devin Desktop', 'Devin Bots', 'Devin Security', 'Devin Review',
+  ]);
+  assert.deepEqual(game.opponent.fleet.map(ship => ship.name), [
+    'Legacy COBOL', 'Dead Code', 'Merge Conflict', 'Flaky Test', 'Null Pointer',
+  ]);
+  for (const board of [game.player, game.opponent]) {
+    assert.deepEqual(board.fleet.map(ship => ship.length), [5, 4, 3, 3, 2]);
+  }
+  assert.equal(placeShip(game.player, 'Legacy COBOL', 0), false);
+  assert.equal(placeShip(game.opponent, 'Devin Cloud', 0), false);
 });
 
 test('shots report misses, hits and each sunk ship once', () => {
@@ -59,8 +76,8 @@ test('all AI levels can exhaust the grid without firing twice', () => {
 test('Normal hunts by parity, extends hits in line, and preserves unrelated hits', () => {
   const ai = createAI();
   const board = createBoard();
-  placeShip(board, 'Cruiser', 33);
-  placeShip(board, 'Destroyer', 9, true);
+  placeShip(board, 'Devin Bots', 33);
+  placeShip(board, 'Devin Review', 9, true);
   assert.equal(chooseShot(ai, () => 0.025), 2);
   recordShot(ai, fire(board, 9));
   recordShot(ai, fire(board, 33));
@@ -71,22 +88,22 @@ test('Normal hunts by parity, extends hits in line, and preserves unrelated hits
   assert.equal(chooseShot(ai, () => 0.999), 35);
   recordShot(ai, fire(board, 35));
   assert.deepEqual([...ai.hits], [9]);
-  assert.equal(ai.remaining.has('Cruiser'), false);
+  assert.equal(ai.remaining.has('Devin Bots'), false);
   assert.equal(chooseShot(ai, () => 0), 8);
 });
 
 test('Hard favors aligned hits and finishes a ship without crossing sunk cells or misses', () => {
   const ai = createAI('hard');
   const board = createBoard();
-  placeShip(board, 'Destroyer', 30, true);
-  placeShip(board, 'Cruiser', 41);
+  placeShip(board, 'Devin Review', 30, true);
+  placeShip(board, 'Devin Bots', 41);
   for (const cell of [30, 40, 44, 41, 42]) recordShot(ai, fire(board, cell));
 
   assert.equal(chooseShot(ai, () => 0), 43);
   assert.equal(chooseShot(ai, () => 0.999), 43);
   const result = fire(board, 43);
   assert.equal(result.kind, 'sunk');
-  assert.equal(result.name, 'Cruiser');
+  assert.equal(result.name, 'Devin Bots');
   recordShot(ai, result);
   assert.equal(ai.hits.size, 0);
 });
@@ -133,6 +150,7 @@ test('turn guards reject repeat and out-of-phase actions; player can win', () =>
   assert.equal(playerTurn(game, 0), null);
   game.player = randomBoard(() => 0.999);
   assert.equal(startGame(game, 'easy', () => 0), true);
+  assert.deepEqual([...game.opponent.ships.keys()], DEVIN_FLEET.map(ship => ship.name));
   assert.equal(startGame(game, 'easy'), false);
   assert.equal(aiTurn(game), null);
   const cells = [...game.opponent.ships.values()].flatMap(ship => ship.cells);
@@ -145,6 +163,7 @@ test('turn guards reject repeat and out-of-phase actions; player can win', () =>
     assert.equal(game.phase, 'player');
   }
   assert.equal(game.winner, 'player');
+  assert.equal(game.lastPlayer.name, 'Null Pointer');
   assert.equal(game.player.shots.size, 16);
   assert.equal(aiTurn(game), null);
 });
@@ -153,6 +172,7 @@ test('AI can win, and a fresh game has no boards, messages or AI memory from it'
   const game = createGame();
   game.player = randomBoard(() => 0);
   startGame(game, 'easy', () => 0);
+  assert.deepEqual([...game.ai.remaining.keys()], CAL_FLEET.map(ship => ship.name));
   const occupied = [...game.opponent.ships.values()].flatMap(ship => ship.cells);
   for (const cell of CELLS.filter(cell => !occupied.includes(cell))) {
     assert.ok(playerTurn(game, cell));
@@ -160,6 +180,7 @@ test('AI can win, and a fresh game has no boards, messages or AI memory from it'
     if (game.phase === 'over') break;
   }
   assert.equal(game.winner, 'ai');
+  assert.equal(game.ai.remaining.size, 0);
   const fresh = createGame();
   assert.equal(fresh.phase, 'setup');
   assert.equal(fresh.player.ships.size, 0);

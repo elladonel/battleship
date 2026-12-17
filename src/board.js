@@ -1,15 +1,12 @@
 export const SIZE = 10;
 export const CELLS = Array.from({ length: SIZE ** 2 }, (_, index) => index);
-export const FLEET = [
-  { name: 'Carrier', length: 5 },
-  { name: 'Battleship', length: 4 },
-  { name: 'Cruiser', length: 3 },
-  { name: 'Submarine', length: 3 },
-  { name: 'Destroyer', length: 2 },
-];
+const SHIP_LENGTHS = [5, 4, 3, 3, 2];
+const defineFleet = names => names.map((name, index) => ({ name, length: SHIP_LENGTHS[index] }));
+export const CAL_FLEET = defineFleet(['Devin Cloud', 'Devin Desktop', 'Devin Bots', 'Devin Security', 'Devin Review']);
+export const DEVIN_FLEET = defineFleet(['Legacy COBOL', 'Dead Code', 'Merge Conflict', 'Flaky Test', 'Null Pointer']);
 
-export function createBoard() {
-  return { ships: new Map(), shots: new Set() };
+export function createBoard(fleet = CAL_FLEET) {
+  return { fleet, ships: new Map(), shots: new Set() };
 }
 
 export function isCell(cell) {
@@ -25,7 +22,7 @@ export function shipAt(board, cell) {
 }
 
 export function placement(board, name, start, vertical = false) {
-  const ship = FLEET.find(ship => ship.name === name);
+  const ship = board.fleet.find(ship => ship.name === name);
   if (!ship || !isCell(start)) return { cells: [], valid: false };
 
   const row = Math.floor(start / SIZE);
@@ -51,9 +48,9 @@ export function randomItem(items, random) {
   return items[Math.floor(random() * items.length)];
 }
 
-export function randomBoard(random = Math.random) {
-  const board = createBoard();
-  for (const { name } of FLEET) {
+export function randomBoard(random = Math.random, fleet = CAL_FLEET) {
+  const board = createBoard(fleet);
+  for (const { name } of board.fleet) {
     const candidates = CELLS.flatMap(cell => [false, true]
       .filter(vertical => placement(board, name, cell, vertical).valid)
       .map(vertical => ({ cell, vertical })));
@@ -76,5 +73,5 @@ export function fire(board, cell) {
 }
 
 export function fleetSunk(board) {
-  return board.ships.size === FLEET.length && [...board.ships.values()].every(ship => ship.sunk);
+  return board.ships.size === board.fleet.length && [...board.ships.values()].every(ship => ship.sunk);
 }

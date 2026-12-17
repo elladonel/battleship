@@ -1,8 +1,8 @@
-import { CELLS, FLEET, SIZE, createBoard, placement, randomItem } from './board.js';
+import { CAL_FLEET, CELLS, SIZE, createBoard, placement, randomItem } from './board.js';
 
 const emptyBoard = createBoard();
 const placementsByLength = new Map();
-for (const { name, length } of FLEET) {
+for (const { name, length } of emptyBoard.fleet) {
   if (placementsByLength.has(length)) continue;
   const candidates = [];
   for (const cell of CELLS) {
@@ -14,14 +14,14 @@ for (const { name, length } of FLEET) {
   placementsByLength.set(length, candidates);
 }
 
-const HIT_WEIGHT = 1 + 2 * FLEET.reduce((total, ship) => total + ship.length, 0);
+const HIT_WEIGHT = 1 + 2 * CAL_FLEET.reduce((total, ship) => total + ship.length, 0);
 
 export function createAI(difficulty = 'normal') {
   return {
     difficulty,
     shots: new Set(),
     hits: new Set(),
-    remaining: new Map(FLEET.map(({ name, length }) => [name, length])),
+    remaining: new Map(CAL_FLEET.map(({ name, length }) => [name, length])),
   };
 }
 
