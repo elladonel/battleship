@@ -195,3 +195,13 @@ were reproduced in these checks.
   game queued and reset earlier actions; Clear and Start game stayed disabled
   while loading and became available after fleet placement; difficulty
   stayed disabled while loading and was selectable once the boards appeared.
+
+### BUG-013 — Restarting a match resets the selected difficulty
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Round-five playtest. Pick Hard or Easy and start a match.
+  Choose New game mid-match or Play again at game over. Both revert to Normal.
+- **Root cause:** The shared restart handler reset the difficulty selector
+  along with the boards and AI state; Start game reads the selector.
+- **Fix:** Leave the selected difficulty unchanged on restart. The next match
+  creates a fresh AI at that difficulty.

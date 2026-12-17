@@ -102,3 +102,22 @@ test('queued New game resets in order, and placement updates the atomic live reg
   cells[0].click();
   assert.match(find('instruction').textContent, /Devin Desktop \(4\)/);
 });
+
+test('New game preserves the selected difficulty, including when queued', async t => {
+  const { find, earlyClick } = setupDocument(t);
+  const difficulty = find('difficulty');
+  difficulty.value = 'hard';
+  earlyClick('restart');
+  await import('../src/ui.js?restart-difficulty');
+  assert.equal(difficulty.value, 'hard');
+
+  for (const value of ['hard', 'easy']) {
+    difficulty.value = value;
+    find('randomize').click();
+    find('start').click();
+    assert.equal(find('setup-controls').hidden, true);
+    find('restart').click();
+    assert.equal(find('setup-controls').hidden, false);
+    assert.equal(difficulty.value, value);
+  }
+});

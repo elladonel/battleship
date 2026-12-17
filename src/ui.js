@@ -292,7 +292,6 @@ restart.addEventListener('click', () => {
   game = createGame();
   vertical = false;
   placementError = '';
-  difficulty.value = 'normal';
   player.grid.position = 0;
   opponent.grid.position = 0;
   render();
