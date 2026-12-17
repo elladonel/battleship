@@ -126,3 +126,31 @@ were reproduced in these checks.
 - **Fix:** Clear the pointer preview on cell exit and keep keyboard previews
   separate from mouse placement.
 - **PR/commit:** Playtest fixes commit.
+
+### BUG-008 — Ships disappear in forced-colors mode
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Playtest PT-03 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
+  Cal’s fleet looked empty after Randomize in forced-colors mode.
+- **Steps to reproduce:** Randomize, then emulate `forced-colors: active` in
+  Chrome’s Rendering panel. Compare an occupied square with an empty one.
+- **Root cause:** Forced-colors mapped both button backgrounds to the same
+  system color; the game relied on those backgrounds to distinguish ships.
+- **Fix:** Use contrasting system colors for board states and the legend.
+  Keep visible hit, miss and sink markers and give valid and invalid
+  placement previews different borders.
+- **PR/commit:** Round-two playtest fixes commit.
+
+### BUG-009 — Ignored-shot hint appears below the viewport on landscape phones
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Playtest PT-04 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
+  “Already shot there.” appeared below the viewport and expired before the
+  player could scroll to it.
+- **Steps to reproduce:** At 667 × 375, start a game, scroll to the top of
+  Devin’s grid, tap A1, wait for Devin’s turn, then tap A1 again.
+- **Root cause:** The hint was in normal page flow below all ten grid rows,
+  and it cleared after 2.2 seconds.
+- **Fix:** Keep the live status message in a viewport-fixed, non-interactive
+  toast for 4.5 seconds.
+- **PR/commit:** Round-two playtest fixes commit.
