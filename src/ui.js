@@ -47,7 +47,7 @@ function buildGrid(id, onCell, preview) {
     button.dataset.cell = cell;
     button.tabIndex = -1;
     button.addEventListener('click', event => {
-      if (preview) updatePreview(event.detail ? 'pointer' : 'keyboard', cell);
+      if (preview) placementPreview.activate(event, cell);
       onCell(cell);
     });
     button.addEventListener('focus', () => {
@@ -57,7 +57,9 @@ function buildGrid(id, onCell, preview) {
       if (preview) updatePreview('keyboard', cell);
     });
     if (preview) {
-      const pointAtCell = () => updatePreview('pointer', cell);
+      const pointAtCell = event => {
+        if (event.pointerType !== 'touch') updatePreview('pointer', cell);
+      };
       button.addEventListener('pointerenter', pointAtCell);
       button.addEventListener('pointermove', pointAtCell);
     }
@@ -81,7 +83,9 @@ function buildGrid(id, onCell, preview) {
     if (preview) updatePreview('keyboard', next);
   });
   if (preview) {
-    grid.addEventListener('pointerleave', () => updatePreview('pointer', null));
+    grid.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch') updatePreview('pointer', null);
+    });
     grid.addEventListener('focusout', () => updatePreview('keyboard', null));
   }
   return { grid, buttons };

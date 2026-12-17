@@ -10,5 +10,14 @@ export function createPlacementPreview() {
       cells[source] = cell;
       if (cell !== null) latest = source;
     },
+    activate({ detail, pointerType }, cell) {
+      if (pointerType === 'touch') {
+        cells.pointer = null;
+        cells.keyboard = null;
+      } else {
+        latest = detail ? 'pointer' : 'keyboard';
+        cells[latest] = cell;
+      }
+    },
   };
 }
