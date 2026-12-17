@@ -154,3 +154,16 @@ were reproduced in these checks.
 - **Fix:** Keep the live status message in a viewport-fixed, non-interactive
   toast for 4.5 seconds.
 - **PR/commit:** Round-two playtest fixes commit.
+
+### BUG-010 — Randomize drops clicks while the page loads
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Round-three playtest PT-05. Randomize looked enabled but an
+  early click left Cal’s fleet empty once the grids appeared.
+- **Steps to reproduce:** Disable cache, throttle to 500 kbps and 2,000 ms
+  latency, hard-refresh, and click Randomize before the grids appear.
+- **Root cause:** HTML showed an enabled Randomize button before the deferred
+  UI module built the grids and registered the click handler.
+- **Fix:** Queue the click on the button immediately, show “Randomize queued…”,
+  then place the fleet once initialization finishes.
+- **PR/commit:** Round-three playtest fix commit.

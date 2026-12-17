@@ -250,6 +250,12 @@ function rotateShip() {
   render();
 }
 
+function randomizeFleet() {
+  game.player = randomBoard();
+  placementError = '';
+  render();
+}
+
 const player = buildGrid('player-grid', pickPlacement, true);
 const opponent = buildGrid('opponent-grid', shoot, false);
 
@@ -264,11 +270,8 @@ document.addEventListener('keydown', event => {
     : null;
   moveGridFocus(event, from, board.focusCell);
 });
-randomize.addEventListener('click', () => {
-  game.player = randomBoard();
-  placementError = '';
-  render();
-});
+randomize.removeAttribute('onclick');
+randomize.addEventListener('click', randomizeFleet);
 clear.addEventListener('click', () => {
   game.player = createBoard();
   placementError = '';
@@ -292,4 +295,10 @@ restart.addEventListener('click', () => {
   render();
   player.buttons[0].focus();
 });
-render();
+if (Object.prototype.hasOwnProperty.call(randomize.dataset, 'randomizeQueued')) {
+  delete randomize.dataset.randomizeQueued;
+  setText(randomize, 'Randomize');
+  randomizeFleet();
+} else {
+  render();
+}

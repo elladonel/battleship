@@ -26,7 +26,7 @@
       <div class="controls" id="setup-controls">
         <div class="tools">
           <button id="rotate" type="button" aria-keyshortcuts="R">Rotate: Horizontal</button>
-          <button id="randomize" type="button">Randomize</button>
+          <button id="randomize" type="button" onclick="this.dataset.randomizeQueued = ''; this.textContent = 'Randomize queued…'">Randomize</button>
           <button id="clear" type="button">Clear</button>
         </div>
         <div class="tools">
