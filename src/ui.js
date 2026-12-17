@@ -1,5 +1,5 @@
 import { createAiTurnTimer } from './ai-turn-timer.js';
-import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
+import { CELLS, SIZE, adjacentCell, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
 import { createPlacementPreview } from './placement-preview.js';
 import { bindShotInput } from './shot-input.js';
@@ -34,6 +34,7 @@ function setText(element, message) {
 function buildGrid(id, onCell, preview) {
   const grid = find(id);
   const buttons = [];
+  let hoveredCell = null;
   function label(message) {
     const element = document.createElement('span');
     element.className = 'axis';
@@ -64,39 +65,34 @@ function buildGrid(id, onCell, preview) {
       button.tabIndex = 0;
       if (preview) updatePreview('keyboard', cell);
     });
-    if (preview) {
-      const pointAtCell = event => {
-        if (event.pointerType !== 'touch') updatePreview('pointer', cell);
-      };
-      button.addEventListener('pointerenter', pointAtCell);
-      button.addEventListener('pointermove', pointAtCell);
-    }
+    const pointAtCell = event => {
+      if (event.pointerType === 'touch') return;
+      hoveredCell = cell;
+      if (preview) updatePreview('pointer', cell);
+    };
+    button.addEventListener('pointerenter', pointAtCell);
+    button.addEventListener('pointermove', pointAtCell);
     buttons.push(button);
     grid.append(button);
   }
   grid.position = 0;
-  grid.addEventListener('keydown', event => {
-    const cell = grid.position;
-    const col = cell % SIZE;
-    const offsets = {
-      ArrowLeft: col > 0 ? -1 : 0,
-      ArrowRight: col < SIZE - 1 ? 1 : 0,
-      ArrowUp: cell >= SIZE ? -SIZE : 0,
-      ArrowDown: cell < CELLS.length - SIZE ? SIZE : 0,
-    };
-    if (!Object.hasOwn(offsets, event.key)) return;
-    event.preventDefault();
-    const next = cell + offsets[event.key];
-    buttons[next].focus();
-    if (preview) updatePreview('keyboard', next);
+  grid.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch') return;
+    hoveredCell = null;
+    if (preview) updatePreview('pointer', null);
   });
   if (preview) {
-    grid.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'touch') updatePreview('pointer', null);
-    });
     grid.addEventListener('focusout', () => updatePreview('keyboard', null));
   }
-  return { grid, buttons };
+  return {
+    grid,
+    buttons,
+    get hoveredCell() { return hoveredCell; },
+    focusCell(cell) {
+      buttons[cell].focus();
+      if (preview) updatePreview('keyboard', cell);
+    },
+  };
 }
 
 function updatePreview(source, cell) {
@@ -225,6 +221,17 @@ rotate.addEventListener('click', rotateShip);
 document.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'r' && !event.repeat && !event.ctrlKey
     && !event.metaKey && !event.altKey && event.target !== difficulty) rotateShip();
+  if (event.defaultPrevented || event.target === difficulty || game.phase === 'over') return;
+  const board = game.phase === 'setup' ? player : opponent;
+  const from = board.grid.contains(event.target) ? board.grid.position
+    : event.target === status ? (board.hoveredCell ?? board.grid.position)
+    : event.target === document.body || controls.contains(event.target) ? board.hoveredCell
+    : null;
+  if (from === null) return;
+  const next = adjacentCell(from, event.key);
+  if (next === null) return;
+  event.preventDefault();
+  board.focusCell(next);
 });
 randomize.addEventListener('click', () => {
   game.player = randomBoard();

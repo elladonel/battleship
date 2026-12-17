@@ -63,3 +63,21 @@ were reproduced in these checks.
   Devin’s turn, and keep **Play again** at game over. Restart cancels the
   pending Devin response and resets the boards, trackers, AI, logs, and messages.
 - **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
+
+### BUG-004 — Arrow keys do not navigate until a board cell has focus
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** The player reported that arrow keys did not move around the board.
+- **Steps to reproduce:** In Chrome, hover over Cal’s board during setup
+  without clicking or tabbing to it, then press an arrow key. On the BUG-002
+  branch before this fix, the same happened immediately after clicking
+  **Start game**. After clicking a board cell, arrows worked and focus
+  stayed on the board while Devin took its turn.
+- **Root cause:** The arrow handler listened only on the board, so key
+  events from a focused control or the turn heading did not reach it.
+  Hovering alone did not focus a cell. We did not observe focus being lost
+  during a turn.
+- **Fix:** Route arrows to the active board from a focused cell, from the
+  turn heading, or from a hovered cell when focus remains on the page or
+  on a setup button. Moving shows a focus ring and does not fire.
+- **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
