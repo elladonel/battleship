@@ -51,3 +51,15 @@ were reproduced in these checks.
   coordinates and outcomes, newest first, and clear on Play again. They do
   not record input method or recover earlier games.
 - **PR/commit:** Fixed in the shot-input commit that adds this entry.
+
+### BUG-003 — No restart during play
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** The player could not restart until the match ended.
+- **Steps to reproduce:** Start a match and look for a restart control on
+  either turn. Before the fix it appears only after the match ends.
+- **Root cause:** The UI hid the restart button in every phase except game over.
+- **Fix:** Show **New game** throughout setup and play, including during
+  Devin’s turn, and keep **Play again** at game over. Restart cancels the
+  pending Devin response and resets the boards, trackers, AI, logs, and messages.
+- **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).

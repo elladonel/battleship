@@ -1,3 +1,4 @@
+import { createAiTurnTimer } from './ai-turn-timer.js';
 import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
 import { createPlacementPreview } from './placement-preview.js';
@@ -20,6 +21,7 @@ let game = createGame();
 let vertical = false;
 let placementError = '';
 const placementPreview = createPlacementPreview();
+const aiTurnTimer = createAiTurnTimer();
 
 function nextShip() {
   return game.player.fleet.find(({ name }) => !game.player.ships.has(name));
@@ -126,11 +128,11 @@ function shoot(cell) {
   if (!playerTurn(game, cell)) return;
   render();
   if (game.phase === 'ai') {
-    window.setTimeout(() => {
+    aiTurnTimer.schedule(() => {
       aiTurn(game);
       render();
       if (game.phase === 'over') restart.focus();
-    }, 500);
+    });
   } else {
     restart.focus();
   }
@@ -184,7 +186,7 @@ function render() {
   const over = game.phase === 'over';
   const pending = nextShip();
   controls.hidden = !setup;
-  restart.hidden = !over;
+  setText(restart, over ? 'Play again' : 'New game');
   start.disabled = Boolean(pending);
   rotate.disabled = !pending;
   clear.disabled = !game.player.ships.size;
@@ -241,6 +243,7 @@ start.addEventListener('click', () => {
   status.focus();
 });
 restart.addEventListener('click', () => {
+  aiTurnTimer.cancel();
   game = createGame();
   vertical = false;
   placementError = '';
