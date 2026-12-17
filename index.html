@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <title>Berkeley vs Stanford | Battleship</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/ui.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <p class="eyebrow"><span class="signal" aria-hidden="true"></span> BATTLESHIP <span aria-hidden="true">/</span> SOLO GAME</p>
+      <h1><span class="cal-title">Berkeley</span> <span class="versus">vs</span> <span class="stanford-title">Stanford</span></h1>
+      <p class="intro">Command Cal’s fleet. Sink Stanford’s before it sinks yours.</p>
+    </header>
+
+    <section class="command" aria-label="Game controls">
+      <div class="brief">
+        <p class="eyebrow" id="phase-label">01 / FLEET SETUP</p>
+        <h2 id="status" role="status" aria-live="polite">Place Cal’s fleet</h2>
+        <p id="instruction">Select a cell to position your Carrier (5).</p>
+      </div>
+      <div class="controls" id="setup-controls">
+        <div class="tools">
+          <button id="rotate" type="button" aria-keyshortcuts="R">Rotate: Horizontal</button>
+          <button id="randomize" type="button">Randomize</button>
+          <button id="clear" type="button">Clear</button>
+        </div>
+        <div class="tools">
+          <label for="difficulty">Stanford AI</label>
+          <select id="difficulty">
+            <option value="normal">Normal</option>
+            <option value="easy">Easy</option>
+          </select>
+          <button id="start" class="primary" type="button" disabled>Start game</button>
+        </div>
+      </div>
+      <button id="restart" class="primary" type="button" hidden>Play again</button>
+    </section>
+
+    <div class="battlefield">
+      <section class="panel cal" aria-labelledby="cal-title">
+        <header class="panel-head">
+          <div><p class="eyebrow">01 / YOUR FLEET</p><h2 id="cal-title">Cal fleet</h2></div>
+          <span class="team">YOU</span>
+        </header>
+        <div class="grid" id="player-grid" aria-label="Cal fleet board" role="group"></div>
+        <p class="last" id="last-ai" aria-live="polite">Stanford hasn’t fired yet.</p>
+        <ul class="fleet" id="player-fleet" aria-label="Cal ship tracker"></ul>
+      </section>
+      <section class="panel stanford" aria-labelledby="stanford-title">
+        <header class="panel-head">
+          <div><p class="eyebrow">02 / TARGET WATERS</p><h2 id="stanford-title">Stanford waters</h2></div>
+          <span class="team">AI</span>
+        </header>
+        <div class="grid" id="opponent-grid" aria-label="Stanford target board" role="group"></div>
+        <p class="last" id="last-player" aria-live="polite">Cal hasn’t fired yet.</p>
+        <ul class="fleet" id="opponent-fleet" aria-label="Stanford ship tracker"></ul>
+      </section>
+    </div>
+    <footer class="legend" aria-label="Board legend">
+      <span><i class="swatch ship" aria-hidden="true"></i> Ship</span>
+      <span><i class="swatch miss" aria-hidden="true"></i> Miss</span>
+      <span><i class="swatch hit" aria-hidden="true"></i> Hit</span>
+      <span><i class="swatch sunk" aria-hidden="true"></i> Sunk</span>
+      <span class="keyboard">Keyboard: arrow keys navigate, Enter fires or places, R rotates.</span>
+    </footer>
+  </main>
+</body>
+</html>

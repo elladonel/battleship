@@ -1,0 +1,238 @@
+import { CELLS, FLEET, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
+import { aiTurn, createGame, playerTurn, startGame } from './game.js';
+import { createPlacementPreview } from './placement-preview.js';
+
+const find = id => document.getElementById(id);
+const controls = find('setup-controls');
+const rotate = find('rotate');
+const randomize = find('randomize');
+const clear = find('clear');
+const difficulty = find('difficulty');
+const start = find('start');
+const restart = find('restart');
+const status = find('status');
+const instruction = find('instruction');
+const phaseLabel = find('phase-label');
+
+let game = createGame();
+let vertical = false;
+let placementError = '';
+const placementPreview = createPlacementPreview();
+
+function nextShip() {
+  return FLEET.find(({ name }) => !game.player.ships.has(name));
+}
+
+function setText(element, message) {
+  if (element.textContent !== message) element.textContent = message;
+}
+
+function buildGrid(id, onCell, preview) {
+  const grid = find(id);
+  const buttons = [];
+  function label(message) {
+    const element = document.createElement('span');
+    element.className = 'axis';
+    element.textContent = message;
+    element.setAttribute('aria-hidden', 'true');
+    grid.append(element);
+  }
+  label('');
+  for (let col = 0; col < SIZE; col++) label(coordinate(col)[0]);
+  for (const cell of CELLS) {
+    if (cell % SIZE === 0) label(Math.floor(cell / SIZE) + 1);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cell';
+    button.dataset.cell = cell;
+    button.tabIndex = -1;
+    button.addEventListener('click', event => {
+      if (preview) placementPreview.activate(event, cell);
+      onCell(cell);
+    });
+    button.addEventListener('focus', () => {
+      buttons[grid.position].tabIndex = -1;
+      grid.position = cell;
+      button.tabIndex = 0;
+      if (preview) updatePreview('keyboard', cell);
+    });
+    if (preview) {
+      const pointAtCell = event => {
+        if (event.pointerType !== 'touch') updatePreview('pointer', cell);
+      };
+      button.addEventListener('pointerenter', pointAtCell);
+      button.addEventListener('pointermove', pointAtCell);
+    }
+    buttons.push(button);
+    grid.append(button);
+  }
+  grid.position = 0;
+  grid.addEventListener('keydown', event => {
+    const cell = grid.position;
+    const col = cell % SIZE;
+    const offsets = {
+      ArrowLeft: col > 0 ? -1 : 0,
+      ArrowRight: col < SIZE - 1 ? 1 : 0,
+      ArrowUp: cell >= SIZE ? -SIZE : 0,
+      ArrowDown: cell < CELLS.length - SIZE ? SIZE : 0,
+    };
+    if (!Object.hasOwn(offsets, event.key)) return;
+    event.preventDefault();
+    const next = cell + offsets[event.key];
+    buttons[next].focus();
+    if (preview) updatePreview('keyboard', next);
+  });
+  if (preview) {
+    grid.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch') updatePreview('pointer', null);
+    });
+    grid.addEventListener('focusout', () => updatePreview('keyboard', null));
+  }
+  return { grid, buttons };
+}
+
+function updatePreview(source, cell) {
+  const previous = placementPreview.cell;
+  placementPreview.update(source, cell);
+  if (placementPreview.cell !== previous) paintPreview(placementPreview.cell);
+}
+
+function paintPreview(cell) {
+  const ship = nextShip();
+  const preview = game.phase === 'setup' && cell !== null && ship
+    ? placement(game.player, ship.name, cell, vertical) : { cells: [] };
+  for (const [index, button] of player.buttons.entries()) {
+    const included = preview.cells.includes(index);
+    button.classList.toggle('preview-ok', included && preview.valid === true);
+    button.classList.toggle('preview-bad', included && preview.valid === false);
+  }
+}
+
+function pickPlacement(cell) {
+  const ship = nextShip();
+  if (game.phase !== 'setup' || !ship) return;
+  placementError = placeShip(game.player, ship.name, cell, vertical)
+    ? '' : `Cannot place the ${ship.name} at ${coordinate(cell)}. Try a clear space or rotate.`;
+  render();
+}
+
+function shoot(cell) {
+  if (!playerTurn(game, cell)) return;
+  render();
+  if (game.phase === 'ai') {
+    window.setTimeout(() => {
+      aiTurn(game);
+      render();
+      if (game.phase === 'over') restart.focus();
+    }, 500);
+  } else {
+    restart.focus();
+  }
+}
+
+function describeShot(team, result) {
+  if (!result) return `${team} hasn’t fired yet.`;
+  const detail = { miss: 'Miss', hit: 'Hit', sunk: `Hit — sank the ${result.name}` };
+  return `${team} · ${coordinate(result.cell)} · ${detail[result.kind]}`;
+}
+
+function renderGrid({ grid, buttons }, board, reveal, active, canUse) {
+  for (const [cell, button] of buttons.entries()) {
+    const shot = board.shots.has(cell);
+    const ship = reveal || shot ? shipAt(board, cell) : undefined;
+    const state = ship?.sunk ? 'sunk' : shot ? (ship ? 'hit' : 'miss') : ship ? 'ship' : 'water';
+    button.dataset.state = state;
+    button.setAttribute('aria-label', `${coordinate(cell)}: ${state}${ship && (reveal || ship.sunk) ? ` (${ship.name})` : ''}`);
+    button.setAttribute('aria-disabled', String(!canUse || shot));
+    button.tabIndex = active && cell === grid.position ? 0 : -1;
+  }
+}
+
+function renderFleet(id, board, setup = false) {
+  const tracker = find(id);
+  if (!tracker.children.length) {
+    for (const { name } of FLEET) {
+      const item = document.createElement('li');
+      tracker.append(item);
+      item.textContent = name;
+    }
+  }
+  for (const [index, { name, length }] of FLEET.entries()) {
+    const ship = board.ships.get(name);
+    const state = ship?.sunk ? 'sunk' : setup && !ship ? 'unplaced' : setup ? 'placed' : 'afloat';
+    const item = tracker.children[index];
+    item.dataset.state = state;
+    item.setAttribute('aria-label', `${name}, ${length} cells, ${state}`);
+  }
+}
+
+function render() {
+  const setup = game.phase === 'setup';
+  const over = game.phase === 'over';
+  const pending = nextShip();
+  controls.hidden = !setup;
+  restart.hidden = !over;
+  start.disabled = Boolean(pending);
+  rotate.disabled = !pending;
+  clear.disabled = !game.player.ships.size;
+  setText(rotate, `Rotate: ${vertical ? 'Vertical' : 'Horizontal'}`);
+  setText(phaseLabel, setup ? '01 / FLEET SETUP' : over ? '03 / GAME OVER' : '02 / BATTLE');
+  setText(status, setup ? (placementError || (pending ? 'Place Cal’s fleet' : 'Cal’s fleet is ready'))
+    : over ? (game.winner === 'player' ? 'Cal wins!' : 'Stanford wins!')
+    : game.phase === 'player' ? 'Cal’s turn' : 'Stanford’s turn');
+  setText(instruction, setup ? (pending
+    ? `Select a cell to position your ${pending.name} (${pending.length}).`
+    : 'All five ships are positioned. Start when you’re ready.')
+    : over ? (game.winner === 'player' ? 'Cal sank all five Stanford ships.' : 'Stanford’s surviving ships are now visible.')
+    : game.phase === 'player' ? 'Choose a target in Stanford waters.' : 'Stanford is lining up a shot…');
+  setText(find('last-ai'), describeShot('Stanford', game.lastAI));
+  setText(find('last-player'), describeShot('Cal', game.lastPlayer));
+  renderGrid(player, game.player, true, setup, setup && Boolean(pending));
+  renderGrid(opponent, game.opponent, over, !setup && !over, game.phase === 'player');
+  renderFleet('player-fleet', game.player, setup);
+  renderFleet('opponent-fleet', game.opponent, setup);
+  paintPreview(placementPreview.cell);
+}
+
+function rotateShip() {
+  if (game.phase !== 'setup' || !nextShip()) return;
+  vertical = !vertical;
+  placementError = '';
+  render();
+}
+
+const player = buildGrid('player-grid', pickPlacement, true);
+const opponent = buildGrid('opponent-grid', shoot, false);
+
+rotate.addEventListener('click', rotateShip);
+document.addEventListener('keydown', event => {
+  if (event.key.toLowerCase() === 'r' && !event.repeat && !event.ctrlKey
+    && !event.metaKey && !event.altKey && event.target !== difficulty) rotateShip();
+});
+randomize.addEventListener('click', () => {
+  game.player = randomBoard();
+  placementError = '';
+  render();
+});
+clear.addEventListener('click', () => {
+  game.player = createBoard();
+  placementError = '';
+  render();
+  player.buttons[player.grid.position].focus();
+});
+start.addEventListener('click', () => {
+  if (!startGame(game, difficulty.value)) return;
+  render();
+  opponent.buttons[opponent.grid.position].focus();
+});
+restart.addEventListener('click', () => {
+  game = createGame();
+  vertical = false;
+  placementError = '';
+  difficulty.value = 'normal';
+  player.grid.position = 0;
+  opponent.grid.position = 0;
+  render();
+  player.buttons[0].focus();
+});
+render();
