@@ -13,7 +13,7 @@ were reproduced in these checks.
 
 ### BUG-001 — Missing favicon on GitHub Pages
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Chrome logs a 404 for `/favicon.ico`. Gameplay is unaffected.
 - **Steps to reproduce:** Open Chrome DevTools, then hard-refresh the
   [live game](https://elladonel.github.io/battleship/) with the cache disabled.
@@ -54,7 +54,7 @@ were reproduced in these checks.
 
 ### BUG-003 — No restart during play
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** The player could not restart until the match ended.
 - **Steps to reproduce:** Start a match and look for a restart control on
   either turn. Before the fix it appears only after the match ends.
@@ -66,7 +66,7 @@ were reproduced in these checks.
 
 ### BUG-004 — Arrow keys do not navigate until a board cell has focus
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** The player reported that arrow keys did not move around the board.
 - **Steps to reproduce:** In Chrome, hover over Cal’s board during setup
   without clicking or tabbing to it, then press an arrow key. On the BUG-002
@@ -84,7 +84,7 @@ were reproduced in these checks.
 
 ### BUG-005 — Ignored target clicks have no explanation
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** The player reported that sometimes clicking a square appeared
   to highlight only its outline.
 - **Steps to reproduce:** Fire, then click another target during Devin’s turn.
