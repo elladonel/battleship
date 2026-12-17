@@ -14,7 +14,7 @@ test('forced-colors gives the board contrasting fills and keeps its markers', ()
   assert.match(forced, /\[data-state="hit"\]::after,[^{]*\[data-state="sunk"\]::after[^{]+\{[^}]*color: currentColor;/);
   assert.match(forced, /\[data-state="miss"\]::after[^{]+\{[^}]*background: CanvasText;/);
   assert.match(forced, /\.cell\.preview-ok\s*\{[^}]*border:[^;]*dashed/);
-  assert.match(forced, /\.cell\.preview-bad\s*\{[^}]*border:[^;]*dotted/);
+  assert.match(forced, /\.cell\.preview-bad\s*\{[^}]*border:[^;]*dotted currentColor;/);
 });
 
 test('ignored-shot status stays in the viewport without blocking the board', () => {

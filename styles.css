@@ -229,5 +229,5 @@ h1 {
     color: HighlightText;
     border: 2px dashed HighlightText;
   }
-  .cell.preview-bad { border: 2px dotted CanvasText; }
+  .cell.preview-bad { border: 2px dotted currentColor; }
 }
