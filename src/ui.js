@@ -295,7 +295,7 @@ restart.addEventListener('click', () => {
   render();
   player.buttons[0].focus();
 });
-if (Object.hasOwn(randomize.dataset, 'randomizeQueued')) {
+if (Object.prototype.hasOwnProperty.call(randomize.dataset, 'randomizeQueued')) {
   delete randomize.dataset.randomizeQueued;
   setText(randomize, 'Randomize');
   randomizeFleet();

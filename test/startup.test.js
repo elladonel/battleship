@@ -43,7 +43,7 @@ test('an early Randomize click is honored when the UI initializes', async t => {
   assert.equal(document.getElementById('start').disabled, false);
   assert.equal(randomize.textContent, 'Randomize');
   assert.equal(randomize.onclick, undefined);
-  assert.equal(Object.hasOwn(randomize.dataset, 'randomizeQueued'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(randomize.dataset, 'randomizeQueued'), false);
   document.getElementById('clear').dispatchEvent(new Event('click'));
   assert.equal(occupied(), 0);
   randomize.dispatchEvent(new Event('click'));
