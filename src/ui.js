@@ -152,7 +152,7 @@ function explainIgnoredShot(cell, startedWhileBlocked) {
   if (!message) return;
   clearTimeout(shotHintTimeout);
   setText(shotHint, message);
-  shotHintTimeout = setTimeout(clearShotHint, 2200);
+  shotHintTimeout = setTimeout(clearShotHint, 4500);
 }
 
 function shoot(cell) {
