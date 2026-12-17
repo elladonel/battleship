@@ -100,7 +100,7 @@ were reproduced in these checks.
 
 ### BUG-006 — Clicking Cal’s board traps arrow navigation during battle
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Playtest PT-01 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
   Right focuses Cal’s unavailable G3; Enter fires no shot.
 - **Steps to reproduce:** Randomize, start the game, click Cal’s F3, then
@@ -114,7 +114,7 @@ were reproduced in these checks.
 
 ### BUG-007 — Placement preview stays visible after the pointer leaves a cell
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Playtest PT-02 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
   A green preview stays on the column label, or a red preview stays
   after mouse placement when pointing at Randomize.
@@ -129,7 +129,7 @@ were reproduced in these checks.
 
 ### BUG-008 — Ships disappear in forced-colors mode
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Playtest PT-03 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
   Cal’s fleet looked empty after Randomize in forced-colors mode.
 - **Steps to reproduce:** Randomize, then emulate `forced-colors: active` in
@@ -143,7 +143,7 @@ were reproduced in these checks.
 
 ### BUG-009 — Ignored-shot hint appears below the viewport on landscape phones
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Playtest PT-04 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
   “Already shot there.” appeared below the viewport and expired before the
   player could scroll to it.
@@ -154,3 +154,16 @@ were reproduced in these checks.
 - **Fix:** Keep the live status message in a viewport-fixed, non-interactive
   toast for 4.5 seconds.
 - **PR/commit:** Round-two playtest fixes commit.
+
+### BUG-010 — Randomize drops clicks while the page loads
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Round-three playtest PT-05. Randomize looked enabled but an
+  early click left Cal’s fleet empty once the grids appeared.
+- **Steps to reproduce:** Disable cache, throttle to 500 kbps and 2,000 ms
+  latency, hard-refresh, and click Randomize before the grids appear.
+- **Root cause:** HTML showed an enabled Randomize button before the deferred
+  UI module built the grids and registered the click handler.
+- **Fix:** Queue the click on the button immediately, show “Randomize queued…”,
+  then place the fleet once initialization finishes.
+- **PR/commit:** Round-three playtest fix commit.
