@@ -167,3 +167,31 @@ were reproduced in these checks.
 - **Fix:** Queue the click on the button immediately, show “Randomize queued…”,
   then place the fleet once initialization finishes.
 - **PR/commit:** Round-three playtest fix commit.
+
+### BUG-011 — The next ship is not announced during manual placement
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Round-four playtest PT-06. Tab to Cal’s A1 and press Enter to
+  place Devin Cloud. “Devin Desktop (4)” appears only in the instruction text.
+- **Root cause:** The live region contained the setup heading, which stayed
+  unchanged, but not the instruction, which identifies the next ship.
+- **Fix:** Put the heading and instruction in one atomic, polite status region
+  so changes include the next ship’s name and length. Verified in Chrome’s
+  accessibility tree, not with a screen reader.
+
+### BUG-012 — Setup controls can lose input before the game loads
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Round-four playtest PT-07. Disable cache, throttle to 500 kbps
+  and 2,000 ms latency, hard-refresh, and click Rotate before the grids
+  appear. The click reaches the button but rotation stays Horizontal.
+- **Root cause:** The HTML controls appeared before the deferred UI module
+  registered their handlers; only Randomize had startup handling.
+- **Fix:** Show “Loading game…” and use one startup handler to queue enabled
+  setup buttons with visible feedback. Replay them in order once the boards
+  and listeners are ready. Controls that cannot be used yet are disabled.
+- **Controls checked:** Rotate queued and the first ship placed vertically;
+  Randomize queued and placed all five ships without a second click; New
+  game queued and reset earlier actions; Clear and Start game stayed disabled
+  while loading and became available after fleet placement; difficulty
+  stayed disabled while loading and was selectable once the boards appeared.
