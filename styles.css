@@ -139,7 +139,7 @@ h1 {
   background: var(--water);
   touch-action: manipulation;
 }
-.cell[aria-disabled="true"] { cursor: default; }
+.cell[aria-disabled="true"] { cursor: not-allowed; }
 .cell:focus-visible { z-index: 1; outline-offset: 1px; }
 .cell[data-state="ship"], .swatch.ship { background: var(--ship-tone, #21557a); border-color: #83a3b6; }
 .cell[data-state="sunk"], .swatch.sunk { background: #451a28; border-color: #c88289; }
@@ -158,8 +158,10 @@ h1 {
 }
 .cell.preview-ok { background: #1b5a4b; border-color: #79e9bd; }
 .cell.preview-bad { background: #6f2939; border-color: #ff9a9a; }
-.last { min-height: 2.3em; margin: .85rem 0 .35rem; color: var(--muted); font-size: .875rem; }
-.fleet { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+.last { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.shot-hint { min-height: 1.4em; margin: .45rem 0 0; color: var(--muted); font-size: .875rem; }
+.fleet { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .85rem 0 0; padding: 0; }
+.shot-hint + .fleet { margin-top: .35rem; }
 .fleet li {
   padding: .25rem .46rem;
   border: 1px solid var(--line);
@@ -169,6 +171,12 @@ h1 {
 }
 .fleet li[data-state="unplaced"], .fleet li[data-state="sunk"] { color: var(--muted); }
 .fleet li[data-state="sunk"] { text-decoration: line-through; }
+
+.shot-logs { margin-top: 1rem; }
+.shot-logs h2 { margin: 0 0 .45rem; color: var(--team-light); font-size: 1rem; }
+.shot-logs p, .shot-logs ol { margin: 0; color: var(--muted); font-size: .875rem; }
+.shot-logs ol { max-height: 8rem; padding-inline-start: 1.4rem; overflow-y: auto; }
+.shot-logs li + li { margin-top: .25rem; }
 
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-top: 1rem; color: var(--muted); font-size: .82rem; }
 .legend span { display: flex; align-items: center; gap: .35rem; }

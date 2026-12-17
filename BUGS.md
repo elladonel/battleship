@@ -23,3 +23,77 @@ were reproduced in these checks.
 - **Fix:** Declare an inline SVG favicon in `index.html` so Chrome can display
   the icon without requesting the missing root favicon.
 - **PR/commit:** Fixed in the round-one bug-fix commit that updates this entry.
+
+### BUG-002 — Shot on I1 not recalled
+
+- **Status:** Fixed for the reproduced input paths; the input behind the
+  reported I1 shot is unknown.
+- **Observed:** The player saw a hit marker at I1 on Devin’s board but did not
+  remember clicking that square. The screenshot shows board state, not which
+  input fired the shot. The game does not record that input.
+- **Steps to reproduce:** Before the fix, start a game and press Enter or
+  Space without tabbing to the target board: the game fires at A1. To fire at
+  I1 without clicking it, focus I1 with the arrow keys and press Enter or
+  Space. In Chrome, an Enter repeat could fire on a different focused cell,
+  and pressing Space or the pointer on a fresh cell during Devin’s turn and
+  releasing after that turn could fire. R and the arrows alone, a double-click
+  on the same cell, and a completed click during Devin’s turn did not fire an
+  extra shot. A touch tap fired once.
+- **Root cause:** Start automatically focused A1, and the browser’s native
+  button activation sent keyboard input through the same click handler as
+  pointer input. That handler checked the turn only when the click arrived,
+  not when the press began. These paths cannot tell us how the reported I1
+  shot was fired.
+- **Fix:** Focus the turn heading after Start, so keyboard players Tab to
+  the target board before firing. Ignore key repeats and activations that
+  start during Devin’s turn, while preserving intentional keyboard, mouse,
+  and touch shots. The visible shot logs let players review both sides’
+  coordinates and outcomes, newest first, and clear on Play again. They do
+  not record input method or recover earlier games.
+- **PR/commit:** Fixed in the shot-input commit that adds this entry.
+
+### BUG-003 — No restart during play
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** The player could not restart until the match ended.
+- **Steps to reproduce:** Start a match and look for a restart control on
+  either turn. Before the fix it appears only after the match ends.
+- **Root cause:** The UI hid the restart button in every phase except game over.
+- **Fix:** Show **New game** throughout setup and play, including during
+  Devin’s turn, and keep **Play again** at game over. Restart cancels the
+  pending Devin response and resets the boards, trackers, AI, logs, and messages.
+- **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
+
+### BUG-004 — Arrow keys do not navigate until a board cell has focus
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** The player reported that arrow keys did not move around the board.
+- **Steps to reproduce:** In Chrome, hover over Cal’s board during setup
+  without clicking or tabbing to it, then press an arrow key. On the BUG-002
+  branch before this fix, the same happened immediately after clicking
+  **Start game**. After clicking a board cell, arrows worked and focus
+  stayed on the board while Devin took its turn.
+- **Root cause:** The arrow handler listened only on the board, so key
+  events from a focused control or the turn heading did not reach it.
+  Hovering alone did not focus a cell. We did not observe focus being lost
+  during a turn.
+- **Fix:** Route arrows to the active board from a focused cell, from the
+  turn heading, or from a hovered cell when focus remains on the page or
+  on a setup button. Moving shows a focus ring and does not fire.
+- **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
+
+### BUG-005 — Ignored target clicks have no explanation
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** The player reported that sometimes clicking a square appeared
+  to highlight only its outline.
+- **Steps to reproduce:** Fire, then click another target during Devin’s turn.
+  Once your turn returns, click an already-shot target. Neither click fires.
+- **Root cause:** Unavailable target cells were still focusable and ignored
+  clicks without feedback. Chrome reproduced focus without firing, but did
+  not show an outline after a mouse-only click; it showed the focus ring
+  after keyboard navigation. The exact visual the player saw is unverified.
+- **Fix:** Show a brief hint by the target board when a shot is ignored,
+  use a not-allowed cursor on unavailable cells, and keep the focus ring
+  tied to `:focus-visible` so keyboard navigation remains visible.
+- **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).

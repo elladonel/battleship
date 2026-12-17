@@ -1,7 +1,10 @@
+import { createAiTurnTimer } from './ai-turn-timer.js';
 import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
+import { bindGridNavigation, moveGridFocus } from './grid-navigation.js';
 import { createPlacementPreview } from './placement-preview.js';
-import { describeShot } from './shot-report.js';
+import { bindShotInput } from './shot-input.js';
+import { describeLogEntry, describeShot } from './shot-report.js';
 
 const find = id => document.getElementById(id);
 const controls = find('setup-controls');
@@ -14,11 +17,14 @@ const restart = find('restart');
 const status = find('status');
 const instruction = find('instruction');
 const phaseLabel = find('phase-label');
+const shotHint = find('shot-hint');
 
 let game = createGame();
 let vertical = false;
 let placementError = '';
+let shotHintTimeout;
 const placementPreview = createPlacementPreview();
+const aiTurnTimer = createAiTurnTimer();
 
 function nextShip() {
   return game.player.fleet.find(({ name }) => !game.player.ships.has(name));
@@ -31,6 +37,7 @@ function setText(element, message) {
 function buildGrid(id, onCell, preview) {
   const grid = find(id);
   const buttons = [];
+  let hoveredCell = null;
   function label(message) {
     const element = document.createElement('span');
     element.className = 'axis';
@@ -47,49 +54,50 @@ function buildGrid(id, onCell, preview) {
     button.className = 'cell';
     button.dataset.cell = cell;
     button.tabIndex = -1;
-    button.addEventListener('click', event => {
-      if (preview) placementPreview.activate(event, cell);
-      onCell(cell);
-    });
+    if (preview) {
+      button.addEventListener('click', event => {
+        placementPreview.activate(event, cell);
+        onCell(cell);
+      });
+    } else {
+      bindShotInput(button, () => onCell(cell), blocked => explainIgnoredShot(cell, blocked));
+    }
     button.addEventListener('focus', () => {
       buttons[grid.position].tabIndex = -1;
       grid.position = cell;
       button.tabIndex = 0;
       if (preview) updatePreview('keyboard', cell);
     });
-    if (preview) {
-      const pointAtCell = event => {
-        if (event.pointerType !== 'touch') updatePreview('pointer', cell);
-      };
-      button.addEventListener('pointerenter', pointAtCell);
-      button.addEventListener('pointermove', pointAtCell);
-    }
+    const pointAtCell = event => {
+      if (event.pointerType === 'touch') return;
+      hoveredCell = cell;
+      if (preview) updatePreview('pointer', cell);
+    };
+    button.addEventListener('pointerenter', pointAtCell);
+    button.addEventListener('pointermove', pointAtCell);
     buttons.push(button);
     grid.append(button);
   }
   grid.position = 0;
-  grid.addEventListener('keydown', event => {
-    const cell = grid.position;
-    const col = cell % SIZE;
-    const offsets = {
-      ArrowLeft: col > 0 ? -1 : 0,
-      ArrowRight: col < SIZE - 1 ? 1 : 0,
-      ArrowUp: cell >= SIZE ? -SIZE : 0,
-      ArrowDown: cell < CELLS.length - SIZE ? SIZE : 0,
-    };
-    if (!Object.hasOwn(offsets, event.key)) return;
-    event.preventDefault();
-    const next = cell + offsets[event.key];
-    buttons[next].focus();
-    if (preview) updatePreview('keyboard', next);
+  grid.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch') return;
+    hoveredCell = null;
+    if (preview) updatePreview('pointer', null);
   });
   if (preview) {
-    grid.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'touch') updatePreview('pointer', null);
-    });
     grid.addEventListener('focusout', () => updatePreview('keyboard', null));
   }
-  return { grid, buttons };
+  function focusCell(cell) {
+    buttons[cell].focus();
+    if (preview) updatePreview('keyboard', cell);
+  }
+  bindGridNavigation(grid, focusCell);
+  return {
+    grid,
+    buttons,
+    get hoveredCell() { return hoveredCell; },
+    focusCell,
+  };
 }
 
 function updatePreview(source, cell) {
@@ -117,15 +125,33 @@ function pickPlacement(cell) {
   render();
 }
 
+function clearShotHint() {
+  clearTimeout(shotHintTimeout);
+  setText(shotHint, '');
+}
+
+function explainIgnoredShot(cell, startedWhileBlocked) {
+  if (game.phase !== 'ai' && game.phase !== 'player') return;
+  const message = game.opponent.shots.has(cell) ? 'Already shot there.'
+    : game.phase === 'ai' ? '🤖 Devin is still reviewing…'
+    : startedWhileBlocked ? 'That click started during Devin’s turn. Try again.'
+    : '';
+  if (!message) return;
+  clearTimeout(shotHintTimeout);
+  setText(shotHint, message);
+  shotHintTimeout = setTimeout(clearShotHint, 2200);
+}
+
 function shoot(cell) {
   if (!playerTurn(game, cell)) return;
+  clearShotHint();
   render();
   if (game.phase === 'ai') {
-    window.setTimeout(() => {
+    aiTurnTimer.schedule(() => {
       aiTurn(game);
       render();
       if (game.phase === 'over') restart.focus();
-    }, 500);
+    });
   } else {
     restart.focus();
   }
@@ -161,12 +187,25 @@ function renderFleet(id, board, setup = false) {
   }
 }
 
+function renderShotLog(id, results, isPlayerShot) {
+  const list = find(id);
+  if (list.children.length !== results.length) {
+    list.replaceChildren(...results.map(result => {
+      const item = document.createElement('li');
+      item.textContent = describeLogEntry(result, isPlayerShot);
+      return item;
+    }));
+  }
+  list.hidden = results.length === 0;
+  find(`${id}-empty`).hidden = !list.hidden;
+}
+
 function render() {
   const setup = game.phase === 'setup';
   const over = game.phase === 'over';
   const pending = nextShip();
   controls.hidden = !setup;
-  restart.hidden = !over;
+  setText(restart, over ? 'Play again' : 'New game');
   start.disabled = Boolean(pending);
   rotate.disabled = !pending;
   clear.disabled = !game.player.ships.size;
@@ -182,6 +221,8 @@ function render() {
     : game.phase === 'player' ? 'Choose a target in Devin waters.' : 'Devin is lining up a shot…');
   setText(find('last-ai'), describeShot(game.lastAI, false));
   setText(find('last-player'), describeShot(game.lastPlayer, true));
+  renderShotLog('player-shots', game.playerShots, true);
+  renderShotLog('devin-shots', game.aiShots, false);
   renderGrid(player, game.player, true, setup, setup && Boolean(pending));
   renderGrid(opponent, game.opponent, over, !setup && !over, game.phase === 'player');
   renderFleet('player-fleet', game.player, setup);
@@ -203,6 +244,12 @@ rotate.addEventListener('click', rotateShip);
 document.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'r' && !event.repeat && !event.ctrlKey
     && !event.metaKey && !event.altKey && event.target !== difficulty) rotateShip();
+  if (event.defaultPrevented || event.target === difficulty || game.phase === 'over') return;
+  const board = game.phase === 'setup' ? player : opponent;
+  const from = event.target === status ? (board.hoveredCell ?? board.grid.position)
+    : event.target === document.body || controls.contains(event.target) ? board.hoveredCell
+    : null;
+  moveGridFocus(event, from, board.focusCell);
 });
 randomize.addEventListener('click', () => {
   game.player = randomBoard();
@@ -218,9 +265,11 @@ clear.addEventListener('click', () => {
 start.addEventListener('click', () => {
   if (!startGame(game, difficulty.value)) return;
   render();
-  opponent.buttons[opponent.grid.position].focus();
+  status.focus();
 });
 restart.addEventListener('click', () => {
+  aiTurnTimer.cancel();
+  clearShotHint();
   game = createGame();
   vertical = false;
   placementError = '';

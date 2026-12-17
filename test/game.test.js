@@ -164,6 +164,8 @@ test('turn guards reject repeat and out-of-phase actions; player can win', () =>
   }
   assert.equal(game.winner, 'player');
   assert.equal(game.lastPlayer.name, 'Null Pointer');
+  assert.deepEqual(game.playerShots.map(({ cell }) => cell), cells.toReversed());
+  assert.deepEqual(game.aiShots.map(({ cell }) => cell), CELLS.slice(0, cells.length - 1).reverse());
   assert.equal(game.player.shots.size, 16);
   assert.equal(aiTurn(game), null);
 });
@@ -187,5 +189,7 @@ test('AI can win, and a fresh game has no boards, messages or AI memory from it'
   assert.equal(fresh.opponent.shots.size, 0);
   assert.equal(fresh.lastPlayer, null);
   assert.equal(fresh.lastAI, null);
+  assert.deepEqual(fresh.playerShots, []);
+  assert.deepEqual(fresh.aiShots, []);
   assert.equal(fresh.ai, null);
 });

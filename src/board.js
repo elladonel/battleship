@@ -17,6 +17,17 @@ export function coordinate(cell) {
   return `${String.fromCharCode(65 + cell % SIZE)}${Math.floor(cell / SIZE) + 1}`;
 }
 
+export function adjacentCell(cell, key) {
+  const col = cell % SIZE;
+  switch (key) {
+    case 'ArrowLeft': return col > 0 ? cell - 1 : cell;
+    case 'ArrowRight': return col < SIZE - 1 ? cell + 1 : cell;
+    case 'ArrowUp': return cell >= SIZE ? cell - SIZE : cell;
+    case 'ArrowDown': return cell < CELLS.length - SIZE ? cell + SIZE : cell;
+    default: return null;
+  }
+}
+
 export function shipAt(board, cell) {
   return [...board.ships.values()].find(ship => ship.cells.includes(cell));
 }
