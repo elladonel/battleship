@@ -170,7 +170,7 @@ were reproduced in these checks.
 
 ### BUG-011 — The next ship is not announced during manual placement
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Round-four playtest PT-06. Tab to Cal’s A1 and press Enter to
   place Devin Cloud. “Devin Desktop (4)” appears only in the instruction text.
 - **Root cause:** The live region contained the setup heading, which stayed
@@ -181,7 +181,7 @@ were reproduced in these checks.
 
 ### BUG-012 — Setup controls can lose input before the game loads
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Round-four playtest PT-07. Disable cache, throttle to 500 kbps
   and 2,000 ms latency, hard-refresh, and click Rotate before the grids
   appear. The click reaches the button but rotation stays Horizontal.
