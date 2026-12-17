@@ -7,6 +7,7 @@ import { bindShotInput } from './shot-input.js';
 import { describeLogEntry, describeShot } from './shot-report.js';
 
 const find = id => document.getElementById(id);
+const command = find('game-controls');
 const controls = find('setup-controls');
 const rotate = find('rotate');
 const randomize = find('randomize');
@@ -244,7 +245,10 @@ function render() {
 }
 
 function rotateShip() {
-  if (game.phase !== 'setup' || !nextShip()) return;
+  if (game.phase === 'setup' && nextShip()) toggleOrientation();
+}
+
+function toggleOrientation() {
   vertical = !vertical;
   placementError = '';
   render();
@@ -270,7 +274,6 @@ document.addEventListener('keydown', event => {
     : null;
   moveGridFocus(event, from, board.focusCell);
 });
-randomize.removeAttribute('onclick');
 randomize.addEventListener('click', randomizeFleet);
 clear.addEventListener('click', () => {
   game.player = createBoard();
@@ -295,10 +298,14 @@ restart.addEventListener('click', () => {
   render();
   player.buttons[0].focus();
 });
-if (Object.prototype.hasOwnProperty.call(randomize.dataset, 'randomizeQueued')) {
-  delete randomize.dataset.randomizeQueued;
-  setText(randomize, 'Randomize');
-  randomizeFleet();
-} else {
-  render();
+command.removeAttribute('onclick');
+const queuedActions = command.dataset.queuedActions?.trim();
+delete command.dataset.queuedActions;
+difficulty.disabled = false;
+render();
+if (queuedActions) {
+  for (const id of queuedActions.split(' ')) {
+    if (id === rotate.id) toggleOrientation();
+    else find(id).click();
+  }
 }
