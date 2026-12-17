@@ -1,5 +1,6 @@
 import { CELLS, FLEET, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
+import { createPlacementPreview } from './placement-preview.js';
 
 const find = id => document.getElementById(id);
 const controls = find('setup-controls');
@@ -16,6 +17,7 @@ const phaseLabel = find('phase-label');
 let game = createGame();
 let vertical = false;
 let placementError = '';
+const placementPreview = createPlacementPreview();
 
 function nextShip() {
   return FLEET.find(({ name }) => !game.player.ships.has(name));
@@ -44,14 +46,21 @@ function buildGrid(id, onCell, preview) {
     button.className = 'cell';
     button.dataset.cell = cell;
     button.tabIndex = -1;
-    button.addEventListener('click', () => onCell(cell));
+    button.addEventListener('click', event => {
+      if (preview) updatePreview(event.detail ? 'pointer' : 'keyboard', cell);
+      onCell(cell);
+    });
     button.addEventListener('focus', () => {
       buttons[grid.position].tabIndex = -1;
       grid.position = cell;
       button.tabIndex = 0;
-      if (preview) paintPreview(cell);
+      if (preview) updatePreview('keyboard', cell);
     });
-    if (preview) button.addEventListener('pointerenter', () => paintPreview(cell));
+    if (preview) {
+      const pointAtCell = () => updatePreview('pointer', cell);
+      button.addEventListener('pointerenter', pointAtCell);
+      button.addEventListener('pointermove', pointAtCell);
+    }
     buttons.push(button);
     grid.append(button);
   }
@@ -67,13 +76,21 @@ function buildGrid(id, onCell, preview) {
     };
     if (!Object.hasOwn(offsets, event.key)) return;
     event.preventDefault();
-    buttons[cell + offsets[event.key]].focus();
+    const next = cell + offsets[event.key];
+    buttons[next].focus();
+    if (preview) updatePreview('keyboard', next);
   });
   if (preview) {
-    grid.addEventListener('pointerleave', () => paintPreview(null));
-    grid.addEventListener('focusout', () => paintPreview(null));
+    grid.addEventListener('pointerleave', () => updatePreview('pointer', null));
+    grid.addEventListener('focusout', () => updatePreview('keyboard', null));
   }
   return { grid, buttons };
+}
+
+function updatePreview(source, cell) {
+  const previous = placementPreview.cell;
+  placementPreview.update(source, cell);
+  if (placementPreview.cell !== previous) paintPreview(placementPreview.cell);
 }
 
 function paintPreview(cell) {
@@ -93,7 +110,6 @@ function pickPlacement(cell) {
   placementError = placeShip(game.player, ship.name, cell, vertical)
     ? '' : `Cannot place the ${ship.name} at ${coordinate(cell)}. Try a clear space or rotate.`;
   render();
-  paintPreview(cell);
 }
 
 function shoot(cell) {
@@ -171,18 +187,14 @@ function render() {
   renderGrid(opponent, game.opponent, over, !setup && !over, game.phase === 'player');
   renderFleet('player-fleet', game.player, setup);
   renderFleet('opponent-fleet', game.opponent, setup);
-  paintPreview(null);
+  paintPreview(placementPreview.cell);
 }
 
 function rotateShip() {
   if (game.phase !== 'setup' || !nextShip()) return;
-  const focused = player.buttons.indexOf(document.activeElement);
-  const hovered = player.buttons.findIndex(button => button.matches(':hover'));
   vertical = !vertical;
   placementError = '';
   render();
-  const cell = hovered >= 0 ? hovered : focused;
-  if (cell >= 0) paintPreview(cell);
 }
 
 const player = buildGrid('player-grid', pickPlacement, true);
