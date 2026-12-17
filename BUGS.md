@@ -97,3 +97,32 @@ were reproduced in these checks.
   use a not-allowed cursor on unavailable cells, and keep the focus ring
   tied to `:focus-visible` so keyboard navigation remains visible.
 - **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
+
+### BUG-006 — Clicking Cal’s board traps arrow navigation during battle
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Playtest PT-01 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
+  Right focuses Cal’s unavailable G3; Enter fires no shot.
+- **Steps to reproduce:** Randomize, start the game, click Cal’s F3, then
+  press Right and Enter.
+- **Root cause:** A click could focus a Cal cell and give it a tab stop
+  during battle. Its local arrow handler then kept focus on that board.
+- **Fix:** Cal cells do not retain click focus or gain a tab stop during
+  battle. Arrows from a focused Cal cell redirect to Devin’s last focused
+  square. Placement and post-game inspection still use local navigation.
+- **PR/commit:** Playtest fixes commit.
+
+### BUG-007 — Placement preview stays visible after the pointer leaves a cell
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Playtest PT-02 (session `devin-9c8d17578cee447fae0b9c5b5cabe653`).
+  A green preview stays on the column label, or a red preview stays
+  after mouse placement when pointing at Randomize.
+- **Steps to reproduce:** Hover Cal’s A1, then move onto the A column heading.
+  Separately, click A1 to place Devin Cloud and move to Randomize without clicking.
+- **Root cause:** The pointer preview cleared only when leaving the grid,
+  not a cell. After a mouse placement, the preview could fall back to the
+  clicked cell’s recorded focus as if it were keyboard focus.
+- **Fix:** Clear the pointer preview on cell exit and keep keyboard previews
+  separate from mouse placement.
+- **PR/commit:** Playtest fixes commit.

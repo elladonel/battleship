@@ -28,3 +28,12 @@ test('a touch click after pointer leave clears the preview without restoring the
   preview.activate({ detail: 0, pointerType: '' }, 4);
   assert.equal(preview.cell, 4);
 });
+
+test('leaving a mouse-activated placement cell does not restore a keyboard preview', () => {
+  const preview = createPlacementPreview();
+  preview.update('keyboard', 0);
+  preview.activate({ detail: 1, pointerType: 'mouse' }, 0);
+  assert.equal(preview.cell, 0);
+  preview.update('pointer', null);
+  assert.equal(preview.cell, null);
+});
