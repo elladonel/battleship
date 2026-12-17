@@ -8,7 +8,7 @@ Command Cal’s blue-and-gold fleet against Devin’s purple fleet. This is a si
 
 1. Place Cal’s five ships on its 10×10 grid (A–J, 1–10). Click or tap the first cell; ships extend right or down. Use **Rotate** or **R** to switch orientation. **Randomize** places the whole fleet, and **Clear** lets you start over.
 2. Select **Easy**, **Normal** (default), or **Hard**, then choose **Start game**. Devin places its ships without showing them to you.
-3. Fire once per turn in Devin waters. A white dot is a miss, a red × is a hit, and a dark outlined × marks a sunk ship. The log under each board shows the latest shot and names any ship that sank.
+3. When the status says **Your commit**, fire once in Devin waters. A white dot means **Tests passing** (miss), a red × means **Bug found** (hit), and a dark outlined × means **PR merged** (sunk). Each board’s log shows the shot coordinate and names any ship that sank.
 4. Sink the entire opposing fleet first to win. **Play again** resets both fleets, shots, difficulty, and AI memory.
 
 | Cells | Cal fleet | Devin fleet |

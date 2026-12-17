@@ -1,6 +1,7 @@
 import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
 import { createPlacementPreview } from './placement-preview.js';
+import { describeShot } from './shot-report.js';
 
 const find = id => document.getElementById(id);
 const controls = find('setup-controls');
@@ -130,17 +131,6 @@ function shoot(cell) {
   }
 }
 
-function describeShot(result, isPlayerShot) {
-  const team = isPlayerShot ? 'Cal' : 'Devin';
-  if (!result) return `${team} hasn’t fired yet.`;
-  const detail = {
-    miss: 'Miss',
-    hit: 'Hit',
-    sunk: isPlayerShot ? `You sank Devin’s ${result.name}` : `Devin sank your ${result.name}`,
-  };
-  return `${team} · ${coordinate(result.cell)} · ${detail[result.kind]}`;
-}
-
 function renderGrid({ grid, buttons }, board, reveal, active, canUse) {
   for (const [cell, button] of buttons.entries()) {
     const shot = board.shots.has(cell);
@@ -183,11 +173,11 @@ function render() {
   setText(rotate, `Rotate: ${vertical ? 'Vertical' : 'Horizontal'}`);
   setText(phaseLabel, setup ? '01 / FLEET SETUP' : over ? '03 / GAME OVER' : '02 / BATTLE');
   setText(status, setup ? (placementError || (pending ? 'Place Cal’s fleet' : 'Cal’s fleet is ready'))
-    : over ? (game.winner === 'player' ? 'Cal wins!' : 'Devin wins!')
-    : game.phase === 'player' ? 'Cal’s turn' : 'Devin’s turn');
+    : over ? (game.winner === 'player' ? '🚀 All PRs merged. Cal ships to prod.' : '🔥 Devin merged every PR. Your fleet is deprecated.')
+    : game.phase === 'player' ? '💻 Your commit' : '🤖 Devin is reviewing...');
   setText(instruction, setup ? (pending
     ? `Select a cell to position your ${pending.name} (${pending.length}).`
-    : 'All five ships are positioned. Start when you’re ready.')
+    : 'All five ships are positioned. Start the game to open your first PR.')
     : over ? (game.winner === 'player' ? 'Cal sank all five Devin ships.' : 'Devin’s surviving ships are now visible.')
     : game.phase === 'player' ? 'Choose a target in Devin waters.' : 'Devin is lining up a shot…');
   setText(find('last-ai'), describeShot(game.lastAI, false));
