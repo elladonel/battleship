@@ -157,7 +157,7 @@ were reproduced in these checks.
 
 ### BUG-010 — Randomize drops clicks while the page loads
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Round-three playtest PT-05. Randomize looked enabled but an
   early click left Cal’s fleet empty once the grids appeared.
 - **Steps to reproduce:** Disable cache, throttle to 500 kbps and 2,000 ms
