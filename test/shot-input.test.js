@@ -6,9 +6,11 @@ function setup() {
   const button = new EventTarget();
   let ready = true;
   let shots = 0;
+  const ignored = [];
   button.getAttribute = () => String(!ready);
-  bindShotInput(button, () => { shots++; });
+  bindShotInput(button, () => { shots++; }, startedWhileBlocked => ignored.push(startedWhileBlocked));
   return {
+    ignored,
     setReady: value => { ready = value; },
     shots: () => shots,
     send: (type, fields = {}) =>
@@ -55,4 +57,19 @@ test('pointer shots require a press on an available cell and fire only on click'
   assert.equal(shots(), 1);
   send('click', { detail: 0 });
   assert.equal(shots(), 2);
+});
+
+test('an ignored click gives feedback without bypassing the shooting guards', () => {
+  const { ignored, setReady, shots, send } = setup();
+  setReady(false);
+  send('pointerdown', { button: 0 });
+  send('click', { detail: 1 });
+  send('pointerdown', { button: 0 });
+  setReady(true);
+  send('click', { detail: 1 });
+  send('pointerdown', { button: 0 });
+  setReady(false);
+  send('click', { detail: 1 });
+  assert.deepEqual(ignored, [true, true, false]);
+  assert.equal(shots(), 0);
 });

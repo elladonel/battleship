@@ -16,10 +16,12 @@ const restart = find('restart');
 const status = find('status');
 const instruction = find('instruction');
 const phaseLabel = find('phase-label');
+const shotHint = find('shot-hint');
 
 let game = createGame();
 let vertical = false;
 let placementError = '';
+let shotHintTimeout;
 const placementPreview = createPlacementPreview();
 const aiTurnTimer = createAiTurnTimer();
 
@@ -57,7 +59,7 @@ function buildGrid(id, onCell, preview) {
         onCell(cell);
       });
     } else {
-      bindShotInput(button, () => onCell(cell));
+      bindShotInput(button, () => onCell(cell), blocked => explainIgnoredShot(cell, blocked));
     }
     button.addEventListener('focus', () => {
       buttons[grid.position].tabIndex = -1;
@@ -120,8 +122,26 @@ function pickPlacement(cell) {
   render();
 }
 
+function clearShotHint() {
+  clearTimeout(shotHintTimeout);
+  setText(shotHint, '');
+}
+
+function explainIgnoredShot(cell, startedWhileBlocked) {
+  if (game.phase !== 'ai' && game.phase !== 'player') return;
+  const message = game.opponent.shots.has(cell) ? 'Already shot there.'
+    : game.phase === 'ai' ? '🤖 Devin is still reviewing…'
+    : startedWhileBlocked ? 'That click started during Devin’s turn. Try again.'
+    : '';
+  if (!message) return;
+  clearTimeout(shotHintTimeout);
+  setText(shotHint, message);
+  shotHintTimeout = setTimeout(clearShotHint, 2200);
+}
+
 function shoot(cell) {
   if (!playerTurn(game, cell)) return;
+  clearShotHint();
   render();
   if (game.phase === 'ai') {
     aiTurnTimer.schedule(() => {
@@ -251,6 +271,7 @@ start.addEventListener('click', () => {
 });
 restart.addEventListener('click', () => {
   aiTurnTimer.cancel();
+  clearShotHint();
   game = createGame();
   vertical = false;
   placementError = '';

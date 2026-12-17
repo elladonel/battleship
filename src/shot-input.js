@@ -1,16 +1,18 @@
-export function bindShotInput(button, fire) {
+export function bindShotInput(button, fire, onIgnored) {
   const ready = () => button.getAttribute('aria-disabled') === 'false';
-  let pointerStarted = false;
+  let pointerPress;
   let spaceStarted = false;
 
   button.addEventListener('pointerdown', event => {
-    pointerStarted = event.button === 0 && ready();
+    pointerPress = event.button === 0 ? (ready() ? 'ready' : 'blocked') : undefined;
   });
-  button.addEventListener('pointercancel', () => { pointerStarted = false; });
+  button.addEventListener('pointercancel', () => { pointerPress = undefined; });
   button.addEventListener('click', event => {
-    const activate = event.detail === 0 || pointerStarted;
-    pointerStarted = false;
-    if (activate && ready()) fire();
+    const press = event.detail === 0 ? undefined : pointerPress;
+    pointerPress = undefined;
+    if (event.detail !== 0 && !press) return;
+    if (press === 'blocked' || !ready()) onIgnored(press === 'blocked');
+    else fire();
   });
 
   button.addEventListener('keydown', event => {

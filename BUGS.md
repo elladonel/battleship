@@ -81,3 +81,19 @@ were reproduced in these checks.
   turn heading, or from a hovered cell when focus remains on the page or
   on a setup button. Moving shows a focus ring and does not fire.
 - **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
+
+### BUG-005 — Ignored target clicks have no explanation
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** The player reported that sometimes clicking a square appeared
+  to highlight only its outline.
+- **Steps to reproduce:** Fire, then click another target during Devin’s turn.
+  Once your turn returns, click an already-shot target. Neither click fires.
+- **Root cause:** Unavailable target cells were still focusable and ignored
+  clicks without feedback. Chrome reproduced focus without firing, but did
+  not show an outline after a mouse-only click; it showed the focus ring
+  after keyboard navigation. The exact visual the player saw is unverified.
+- **Fix:** Show a brief hint by the target board when a shot is ignored,
+  use a not-allowed cursor on unavailable cells, and keep the focus ring
+  tied to `:focus-visible` so keyboard navigation remains visible.
+- **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
