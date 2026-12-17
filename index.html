@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071522">
-  <title>Berkeley vs Stanford | Battleship</title>
+  <title>Cal vs Devin | Battleship</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/ui.js"></script>
 </head>
@@ -12,15 +12,15 @@
   <main class="shell">
     <header class="masthead">
       <p class="eyebrow"><span class="signal" aria-hidden="true"></span> BATTLESHIP <span aria-hidden="true">/</span> SOLO GAME</p>
-      <h1><span class="cal-title">Berkeley</span> <span class="versus">vs</span> <span class="stanford-title">Stanford</span></h1>
-      <p class="intro">Command Cal’s fleet. Sink Stanford’s before it sinks yours.</p>
+      <h1><span class="cal-title">Cal</span> <span class="versus">vs</span> <span class="devin-title">Devin</span></h1>
+      <p class="intro">Command Cal’s fleet. Sink Devin’s before it sinks yours.</p>
     </header>
 
     <section class="command" aria-label="Game controls">
       <div class="brief">
         <p class="eyebrow" id="phase-label">01 / FLEET SETUP</p>
         <h2 id="status" role="status" aria-live="polite">Place Cal’s fleet</h2>
-        <p id="instruction">Select a cell to position your Carrier (5).</p>
+        <p id="instruction">Select a cell to position your Devin Cloud (5).</p>
       </div>
       <div class="controls" id="setup-controls">
         <div class="tools">
@@ -29,10 +29,11 @@
           <button id="clear" type="button">Clear</button>
         </div>
         <div class="tools">
-          <label for="difficulty">Stanford AI</label>
+          <label for="difficulty">Devin AI</label>
           <select id="difficulty">
             <option value="normal">Normal</option>
             <option value="easy">Easy</option>
+            <option value="hard">Hard</option>
           </select>
           <button id="start" class="primary" type="button" disabled>Start game</button>
         </div>
@@ -47,24 +48,24 @@
           <span class="team">YOU</span>
         </header>
         <div class="grid" id="player-grid" aria-label="Cal fleet board" role="group"></div>
-        <p class="last" id="last-ai" aria-live="polite">Stanford hasn’t fired yet.</p>
+        <p class="last" id="last-ai" aria-live="polite">Devin hasn’t fired yet.</p>
         <ul class="fleet" id="player-fleet" aria-label="Cal ship tracker"></ul>
       </section>
-      <section class="panel stanford" aria-labelledby="stanford-title">
+      <section class="panel devin" aria-labelledby="devin-title">
         <header class="panel-head">
-          <div><p class="eyebrow">02 / TARGET WATERS</p><h2 id="stanford-title">Stanford waters</h2></div>
+          <div><p class="eyebrow">02 / TARGET WATERS</p><h2 id="devin-title">Devin waters</h2></div>
           <span class="team">AI</span>
         </header>
-        <div class="grid" id="opponent-grid" aria-label="Stanford target board" role="group"></div>
+        <div class="grid" id="opponent-grid" aria-label="Devin target board" role="group"></div>
         <p class="last" id="last-player" aria-live="polite">Cal hasn’t fired yet.</p>
-        <ul class="fleet" id="opponent-fleet" aria-label="Stanford ship tracker"></ul>
+        <ul class="fleet" id="opponent-fleet" aria-label="Devin ship tracker"></ul>
       </section>
     </div>
     <footer class="legend" aria-label="Board legend">
       <span><i class="swatch ship" aria-hidden="true"></i> Ship</span>
-      <span><i class="swatch miss" aria-hidden="true"></i> Miss</span>
-      <span><i class="swatch hit" aria-hidden="true"></i> Hit</span>
-      <span><i class="swatch sunk" aria-hidden="true"></i> Sunk</span>
+      <span><i class="swatch miss" aria-hidden="true"></i> <span aria-hidden="true">✅</span> Tests passing</span>
+      <span><i class="swatch hit" aria-hidden="true"></i> <span aria-hidden="true">🐛</span> Bug found</span>
+      <span><i class="swatch sunk" aria-hidden="true"></i> <span aria-hidden="true">🔀</span> PR merged</span>
       <span class="keyboard">Keyboard: arrow keys navigate, Enter fires or places, R rotates.</span>
     </footer>
   </main>

@@ -1,6 +1,7 @@
-import { CELLS, FLEET, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
+import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
 import { createPlacementPreview } from './placement-preview.js';
+import { describeShot } from './shot-report.js';
 
 const find = id => document.getElementById(id);
 const controls = find('setup-controls');
@@ -20,7 +21,7 @@ let placementError = '';
 const placementPreview = createPlacementPreview();
 
 function nextShip() {
-  return FLEET.find(({ name }) => !game.player.ships.has(name));
+  return game.player.fleet.find(({ name }) => !game.player.ships.has(name));
 }
 
 function setText(element, message) {
@@ -130,12 +131,6 @@ function shoot(cell) {
   }
 }
 
-function describeShot(team, result) {
-  if (!result) return `${team} hasn’t fired yet.`;
-  const detail = { miss: 'Miss', hit: 'Hit', sunk: `Hit — sank the ${result.name}` };
-  return `${team} · ${coordinate(result.cell)} · ${detail[result.kind]}`;
-}
-
 function renderGrid({ grid, buttons }, board, reveal, active, canUse) {
   for (const [cell, button] of buttons.entries()) {
     const shot = board.shots.has(cell);
@@ -151,13 +146,13 @@ function renderGrid({ grid, buttons }, board, reveal, active, canUse) {
 function renderFleet(id, board, setup = false) {
   const tracker = find(id);
   if (!tracker.children.length) {
-    for (const { name } of FLEET) {
+    for (const { name } of board.fleet) {
       const item = document.createElement('li');
       tracker.append(item);
       item.textContent = name;
     }
   }
-  for (const [index, { name, length }] of FLEET.entries()) {
+  for (const [index, { name, length }] of board.fleet.entries()) {
     const ship = board.ships.get(name);
     const state = ship?.sunk ? 'sunk' : setup && !ship ? 'unplaced' : setup ? 'placed' : 'afloat';
     const item = tracker.children[index];
@@ -178,15 +173,15 @@ function render() {
   setText(rotate, `Rotate: ${vertical ? 'Vertical' : 'Horizontal'}`);
   setText(phaseLabel, setup ? '01 / FLEET SETUP' : over ? '03 / GAME OVER' : '02 / BATTLE');
   setText(status, setup ? (placementError || (pending ? 'Place Cal’s fleet' : 'Cal’s fleet is ready'))
-    : over ? (game.winner === 'player' ? 'Cal wins!' : 'Stanford wins!')
-    : game.phase === 'player' ? 'Cal’s turn' : 'Stanford’s turn');
+    : over ? (game.winner === 'player' ? '🚀 All PRs merged. Cal ships to prod.' : '🔥 Devin merged every PR. Your fleet is deprecated.')
+    : game.phase === 'player' ? '💻 Your commit' : '🤖 Devin is reviewing...');
   setText(instruction, setup ? (pending
     ? `Select a cell to position your ${pending.name} (${pending.length}).`
-    : 'All five ships are positioned. Start when you’re ready.')
-    : over ? (game.winner === 'player' ? 'Cal sank all five Stanford ships.' : 'Stanford’s surviving ships are now visible.')
-    : game.phase === 'player' ? 'Choose a target in Stanford waters.' : 'Stanford is lining up a shot…');
-  setText(find('last-ai'), describeShot('Stanford', game.lastAI));
-  setText(find('last-player'), describeShot('Cal', game.lastPlayer));
+    : 'All five ships are positioned. Start the game to open your first PR.')
+    : over ? (game.winner === 'player' ? 'Cal sank all five Devin ships.' : 'Devin’s surviving ships are now visible.')
+    : game.phase === 'player' ? 'Choose a target in Devin waters.' : 'Devin is lining up a shot…');
+  setText(find('last-ai'), describeShot(game.lastAI, false));
+  setText(find('last-player'), describeShot(game.lastPlayer, true));
   renderGrid(player, game.player, true, setup, setup && Boolean(pending));
   renderGrid(opponent, game.opponent, over, !setup && !over, game.phase === 'player');
   renderFleet('player-fleet', game.player, setup);
