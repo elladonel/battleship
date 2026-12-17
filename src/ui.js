@@ -1,6 +1,7 @@
 import { createAiTurnTimer } from './ai-turn-timer.js';
-import { CELLS, SIZE, adjacentCell, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
+import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
+import { bindGridNavigation, moveGridFocus } from './grid-navigation.js';
 import { createPlacementPreview } from './placement-preview.js';
 import { bindShotInput } from './shot-input.js';
 import { describeLogEntry, describeShot } from './shot-report.js';
@@ -86,14 +87,16 @@ function buildGrid(id, onCell, preview) {
   if (preview) {
     grid.addEventListener('focusout', () => updatePreview('keyboard', null));
   }
+  function focusCell(cell) {
+    buttons[cell].focus();
+    if (preview) updatePreview('keyboard', cell);
+  }
+  bindGridNavigation(grid, focusCell);
   return {
     grid,
     buttons,
     get hoveredCell() { return hoveredCell; },
-    focusCell(cell) {
-      buttons[cell].focus();
-      if (preview) updatePreview('keyboard', cell);
-    },
+    focusCell,
   };
 }
 
@@ -243,15 +246,10 @@ document.addEventListener('keydown', event => {
     && !event.metaKey && !event.altKey && event.target !== difficulty) rotateShip();
   if (event.defaultPrevented || event.target === difficulty || game.phase === 'over') return;
   const board = game.phase === 'setup' ? player : opponent;
-  const from = board.grid.contains(event.target) ? board.grid.position
-    : event.target === status ? (board.hoveredCell ?? board.grid.position)
+  const from = event.target === status ? (board.hoveredCell ?? board.grid.position)
     : event.target === document.body || controls.contains(event.target) ? board.hoveredCell
     : null;
-  if (from === null) return;
-  const next = adjacentCell(from, event.key);
-  if (next === null) return;
-  event.preventDefault();
-  board.focusCell(next);
+  moveGridFocus(event, from, board.focusCell);
 });
 randomize.addEventListener('click', () => {
   game.player = randomBoard();
