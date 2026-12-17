@@ -198,7 +198,7 @@ were reproduced in these checks.
 
 ### BUG-013 — Restarting a match resets the selected difficulty
 
-- **Status:** Fixed (pending GitHub Pages deployment)
+- **Status:** Fixed — live (deployed 2026-12-17, verified on https://elladonel.github.io/battleship/)
 - **Observed:** Round-five playtest. Pick Hard or Easy and start a match.
   Choose New game mid-match or Play again at game over. Both revert to Normal.
 - **Root cause:** The shared restart handler reset the difficulty selector
