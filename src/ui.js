@@ -1,6 +1,7 @@
 import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard, shipAt } from './board.js';
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
 import { createPlacementPreview } from './placement-preview.js';
+import { bindShotInput } from './shot-input.js';
 import { describeShot } from './shot-report.js';
 
 const find = id => document.getElementById(id);
@@ -47,10 +48,14 @@ function buildGrid(id, onCell, preview) {
     button.className = 'cell';
     button.dataset.cell = cell;
     button.tabIndex = -1;
-    button.addEventListener('click', event => {
-      if (preview) placementPreview.activate(event, cell);
-      onCell(cell);
-    });
+    if (preview) {
+      button.addEventListener('click', event => {
+        placementPreview.activate(event, cell);
+        onCell(cell);
+      });
+    } else {
+      bindShotInput(button, () => onCell(cell));
+    }
     button.addEventListener('focus', () => {
       buttons[grid.position].tabIndex = -1;
       grid.position = cell;
@@ -218,7 +223,7 @@ clear.addEventListener('click', () => {
 start.addEventListener('click', () => {
   if (!startGame(game, difficulty.value)) return;
   render();
-  opponent.buttons[opponent.grid.position].focus();
+  status.focus();
 });
 restart.addEventListener('click', () => {
   game = createGame();
