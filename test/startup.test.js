@@ -71,6 +71,22 @@ test('startup queues Rotate and Randomize and guards unavailable controls', asyn
   assert.equal(occupied(), 17);
 });
 
+test('queued Rotate after Randomize still applies to manual placement after Clear', async t => {
+  const { find, earlyClick } = setupDocument(t);
+  earlyClick('randomize');
+  earlyClick('rotate');
+  await import('../src/ui.js?randomize-then-rotate');
+
+  const rotate = find('rotate');
+  assert.equal(rotate.disabled, true);
+  assert.equal(rotate.textContent, 'Rotate: Vertical');
+  find('clear').click();
+  const cells = find('player-grid').children.filter(cell => cell.dataset.cell !== undefined);
+  cells[0].click();
+  assert.deepEqual(cells.filter(cell => cell.dataset.state === 'ship').map(cell => cell.dataset.cell),
+    [0, 10, 20, 30, 40]);
+});
+
 test('queued New game resets in order, and placement updates the atomic live region', async t => {
   const { find, earlyClick } = setupDocument(t);
   assert.match(html, /<div role="status" aria-live="polite" aria-atomic="true">\s*<h2 id="status"[^>]*>[^<]*<\/h2>\s*<p id="instruction">/);

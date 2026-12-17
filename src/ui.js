@@ -245,7 +245,10 @@ function render() {
 }
 
 function rotateShip() {
-  if (game.phase !== 'setup' || !nextShip()) return;
+  if (game.phase === 'setup' && nextShip()) toggleOrientation();
+}
+
+function toggleOrientation() {
   vertical = !vertical;
   placementError = '';
   render();
@@ -301,5 +304,8 @@ delete command.dataset.queuedActions;
 difficulty.disabled = false;
 render();
 if (queuedActions) {
-  for (const id of queuedActions.split(' ')) find(id).click();
+  for (const id of queuedActions.split(' ')) {
+    if (id === rotate.id) toggleOrientation();
+    else find(id).click();
+  }
 }
