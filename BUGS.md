@@ -47,5 +47,7 @@ were reproduced in these checks.
 - **Fix:** Focus the turn heading after Start, so keyboard players Tab to
   the target board before firing. Ignore key repeats and activations that
   start during Devin’s turn, while preserving intentional keyboard, mouse,
-  and touch shots.
+  and touch shots. The visible shot logs let players review both sides’
+  coordinates and outcomes, newest first, and clear on Play again. They do
+  not record input method or recover earlier games.
 - **PR/commit:** Fixed in the shot-input commit that adds this entry.

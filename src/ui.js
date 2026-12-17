@@ -2,7 +2,7 @@ import { CELLS, SIZE, coordinate, createBoard, placeShip, placement, randomBoard
 import { aiTurn, createGame, playerTurn, startGame } from './game.js';
 import { createPlacementPreview } from './placement-preview.js';
 import { bindShotInput } from './shot-input.js';
-import { describeShot } from './shot-report.js';
+import { describeLogEntry, describeShot } from './shot-report.js';
 
 const find = id => document.getElementById(id);
 const controls = find('setup-controls');
@@ -166,6 +166,19 @@ function renderFleet(id, board, setup = false) {
   }
 }
 
+function renderShotLog(id, results, isPlayerShot) {
+  const list = find(id);
+  if (list.children.length !== results.length) {
+    list.replaceChildren(...results.map(result => {
+      const item = document.createElement('li');
+      item.textContent = describeLogEntry(result, isPlayerShot);
+      return item;
+    }));
+  }
+  list.hidden = results.length === 0;
+  find(`${id}-empty`).hidden = !list.hidden;
+}
+
 function render() {
   const setup = game.phase === 'setup';
   const over = game.phase === 'over';
@@ -187,6 +200,8 @@ function render() {
     : game.phase === 'player' ? 'Choose a target in Devin waters.' : 'Devin is lining up a shot…');
   setText(find('last-ai'), describeShot(game.lastAI, false));
   setText(find('last-player'), describeShot(game.lastPlayer, true));
+  renderShotLog('player-shots', game.playerShots, true);
+  renderShotLog('devin-shots', game.aiShots, false);
   renderGrid(player, game.player, true, setup, setup && Boolean(pending));
   renderGrid(opponent, game.opponent, over, !setup && !over, game.phase === 'player');
   renderFleet('player-fleet', game.player, setup);

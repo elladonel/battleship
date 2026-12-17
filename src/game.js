@@ -8,8 +8,10 @@ export function createGame() {
     opponent: createBoard(DEVIN_FLEET),
     ai: null,
     winner: null,
-    lastPlayer: null,
-    lastAI: null,
+    playerShots: [],
+    aiShots: [],
+    get lastPlayer() { return this.playerShots[0] ?? null; },
+    get lastAI() { return this.aiShots[0] ?? null; },
   };
 }
 
@@ -25,7 +27,7 @@ export function playerTurn(game, cell) {
   if (game.phase !== 'player') return null;
   const result = fire(game.opponent, cell);
   if (!result) return null;
-  game.lastPlayer = result;
+  game.playerShots.unshift(result);
   if (fleetSunk(game.opponent)) {
     game.phase = 'over';
     game.winner = 'player';
@@ -39,7 +41,7 @@ export function aiTurn(game, random = Math.random) {
   if (game.phase !== 'ai') return null;
   const result = fire(game.player, chooseShot(game.ai, random));
   recordShot(game.ai, result);
-  game.lastAI = result;
+  game.aiShots.unshift(result);
   if (fleetSunk(game.player)) {
     game.phase = 'over';
     game.winner = 'ai';
