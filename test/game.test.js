@@ -43,8 +43,8 @@ test('shots report misses, hits and each sunk ship once', () => {
   assert.equal(fleetSunk(board), true);
 });
 
-test('both AI levels can exhaust the grid without firing twice', () => {
-  for (const difficulty of ['easy', 'normal']) {
+test('all AI levels can exhaust the grid without firing twice', () => {
+  for (const difficulty of ['easy', 'normal', 'hard']) {
     const ai = createAI(difficulty);
     for (const _ of CELLS) {
       const cell = chooseShot(ai, () => 0);
@@ -73,6 +73,58 @@ test('Normal hunts by parity, extends hits in line, and preserves unrelated hits
   assert.deepEqual([...ai.hits], [9]);
   assert.equal(ai.remaining.has('Cruiser'), false);
   assert.equal(chooseShot(ai, () => 0), 8);
+});
+
+test('Hard favors aligned hits and finishes a ship without crossing sunk cells or misses', () => {
+  const ai = createAI('hard');
+  const board = createBoard();
+  placeShip(board, 'Destroyer', 30, true);
+  placeShip(board, 'Cruiser', 41);
+  for (const cell of [30, 40, 44, 41, 42]) recordShot(ai, fire(board, cell));
+
+  assert.equal(chooseShot(ai, () => 0), 43);
+  assert.equal(chooseShot(ai, () => 0.999), 43);
+  const result = fire(board, 43);
+  assert.equal(result.kind, 'sunk');
+  assert.equal(result.name, 'Cruiser');
+  recordShot(ai, result);
+  assert.equal(ai.hits.size, 0);
+});
+
+function seededRandom(seed) {
+  let state = seed;
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
+function shotsToSinkFleet(difficulty, boardSeed, shotSeed) {
+  const board = randomBoard(seededRandom(boardSeed));
+  const ai = createAI(difficulty);
+  const random = seededRandom(shotSeed);
+  for (let shots = 1; shots <= CELLS.length; shots++) {
+    const result = fire(board, chooseShot(ai, random));
+    assert.ok(result, `${difficulty} fired an invalid or repeated shot`);
+    recordShot(ai, result);
+    if (fleetSunk(board)) return shots;
+  }
+  assert.fail(`${difficulty} did not sink the fleet`);
+}
+
+test('Hard averages fewer shots than Normal over 128 identical fleet layouts', t => {
+  const seeds = seededRandom(2026);
+  const games = 128;
+  let hard = 0;
+  let normal = 0;
+  for (let index = 0; index < games; index++) {
+    const boardSeed = seeds() * 2 ** 32;
+    const shotSeed = seeds() * 2 ** 32;
+    hard += shotsToSinkFleet('hard', boardSeed, shotSeed);
+    normal += shotsToSinkFleet('normal', boardSeed, shotSeed);
+  }
+  t.diagnostic(`Average shots: Hard ${(hard / games).toFixed(2)}; Normal ${(normal / games).toFixed(2)}`);
+  assert.ok(hard < normal);
 });
 
 test('turn guards reject repeat and out-of-phase actions; player can win', () => {

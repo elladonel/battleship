@@ -1,4 +1,20 @@
-import { CELLS, FLEET, SIZE, randomItem } from './board.js';
+import { CELLS, FLEET, SIZE, createBoard, placement, randomItem } from './board.js';
+
+const emptyBoard = createBoard();
+const placementsByLength = new Map();
+for (const { name, length } of FLEET) {
+  if (placementsByLength.has(length)) continue;
+  const candidates = [];
+  for (const cell of CELLS) {
+    for (const vertical of [false, true]) {
+      const { cells, valid } = placement(emptyBoard, name, cell, vertical);
+      if (valid) candidates.push(cells);
+    }
+  }
+  placementsByLength.set(length, candidates);
+}
+
+const HIT_WEIGHT = 1 + 2 * FLEET.reduce((total, ship) => total + ship.length, 0);
 
 export function createAI(difficulty = 'normal') {
   return {
@@ -40,9 +56,26 @@ function target(ai) {
   return [...(lineEnds.size ? lineEnds : neighbors)];
 }
 
+function densityTargets(ai, untried) {
+  const scores = CELLS.map(() => 0);
+  for (const length of ai.remaining.values()) {
+    for (const cells of placementsByLength.get(length)) {
+      if (cells.some(cell => ai.shots.has(cell) && !ai.hits.has(cell))) continue;
+      const hits = cells.filter(cell => ai.hits.has(cell)).length;
+      const weight = HIT_WEIGHT ** hits;
+      for (const cell of cells) {
+        if (!ai.shots.has(cell)) scores[cell] += weight;
+      }
+    }
+  }
+  const best = Math.max(...untried.map(cell => scores[cell]));
+  return untried.filter(cell => scores[cell] === best);
+}
+
 export function chooseShot(ai, random = Math.random) {
   const untried = CELLS.filter(cell => !ai.shots.has(cell));
   if (ai.difficulty === 'easy' || !untried.length) return randomItem(untried, random);
+  if (ai.difficulty === 'hard') return randomItem(densityTargets(ai, untried), random);
   const targets = target(ai);
   if (targets.length) return randomItem(targets, random);
   const spacing = Math.min(...ai.remaining.values());

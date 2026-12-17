@@ -7,7 +7,7 @@ Command Cal’s blue-and-gold fleet against a cardinal-red Stanford AI. This is 
 ## How to play
 
 1. Place Cal’s five ships on its 10×10 grid (A–J, 1–10). Click or tap the first cell; ships extend right or down. Use **Rotate** or **R** to switch orientation. **Randomize** places the whole fleet, and **Clear** lets you start over.
-2. Select **Normal** (default) or **Easy**, then choose **Start game**. Stanford places its ships without showing them to you.
+2. Select **Easy**, **Normal** (default), or **Hard**, then choose **Start game**. Stanford places its ships without showing them to you.
 3. Fire once per turn in Stanford waters. A white dot is a miss, a red × is a hit, and a dark outlined × marks a sunk ship. The log under each board shows the latest shot and names any ship that sank.
 4. Sink the entire opposing fleet first to win. **Play again** resets both fleets, shots, difficulty, and AI memory.
 
@@ -18,6 +18,7 @@ The fleet is Carrier (5), Battleship (4), Cruiser (3), Submarine (3), and Destro
 - `src/board.js` owns fleet placement and hit/sink rules.
 - `src/game.js` controls setup, alternating turns, and game over. The winner is determined before another turn can begin.
 - `src/ai.js` sees only its own shots. Easy randomly picks untried cells. Normal hunts with a pattern based on the smallest ship still afloat. It then follows up near hits, favoring the ends of a line; a sink clears only that ship’s hits.
+- Hard scores each untried cell by how many placements of the remaining ships could cover it. It rules out known misses and sunk ships, gives extra weight to placements through unresolved hits, and randomly breaks ties.
 - `src/ui.js`, `index.html`, and `styles.css` provide the boards, placement preview, shot reports, and responsive layout. The AI takes its turn after a half-second pause.
 
 Run locally with Node.js 22+ and Python 3 (no dependencies to install):
