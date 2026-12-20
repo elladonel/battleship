@@ -21,3 +21,15 @@ test('ignored-shot status stays in the viewport without blocking the board', () 
   assert.match(html, /<p\b[^>]*id="shot-hint"[^>]*role="status"[^>]*><\/p>/);
   assert.match(css, /\.shot-hint\s*\{[^}]*position: fixed;[^}]*bottom:[^;]+;[^}]*pointer-events: none;/);
 });
+
+test('native emoji take precedence over the opt-in COLRv1 webfont', () => {
+  assert.match(css, /:root\s*\{[^}]*font-family: system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Battleship Emoji', sans-serif;/);
+  assert.match(css, /@font-face\s*\{[^}]*src:[^;]*format\('woff2'\) tech\(color-COLRv1\);/);
+});
+
+test('both ordered shot logs keep their markers inside the scrollable box', () => {
+  for (const side of ['player', 'devin']) {
+    assert.match(html, new RegExp('<ol id="' + side + '-shots"[^>]*></ol>'));
+  }
+  assert.match(css, /\.shot-logs ol\s*\{[^}]*overflow-y: auto;[^}]*list-style-position: inside;/);
+});
