@@ -206,7 +206,9 @@ were reproduced in these checks.
 - **Fix:** Leave the selected difficulty unchanged on restart. The next match
   creates a fresh AI at that difficulty.
 
-### BUG-014 — Default Normal difficulty was too challenging
+## Changes
+
+### CHANGE-001 — Made default Normal difficulty more approachable
 
 - **Status:** Adjusted (pending GitHub Pages deployment)
 - **Observed:** The owner chose to make Normal more approachable while
