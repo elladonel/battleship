@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Battleship Emoji';
-  src: url('./src/noto-emoji.woff2') format('woff2');
+  src: url('./src/noto-emoji.woff2') format('woff2') tech(color-COLRv1);
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+2705, U+1F41B, U+1F4BB, U+1F500, U+1F525, U+1F680, U+1F916;
@@ -8,7 +8,7 @@
 
 :root {
   color-scheme: dark;
-  font-family: 'Battleship Emoji', system-ui, sans-serif;
+  font-family: system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Battleship Emoji', sans-serif;
   color: #eff6fb;
   background: #071522;
   --back: #071522;
@@ -190,7 +190,7 @@ h1 {
 .shot-logs { margin-top: 1rem; }
 .shot-logs h2 { margin: 0 0 .45rem; color: var(--team-light); font-size: 1rem; }
 .shot-logs p, .shot-logs ol { margin: 0; color: var(--muted); font-size: .875rem; }
-.shot-logs ol { max-height: 8rem; padding-inline-start: 1.4rem; overflow-y: auto; }
+.shot-logs ol { max-height: 8rem; padding: 0; overflow-y: auto; list-style-position: inside; }
 .shot-logs li + li { margin-top: .25rem; }
 
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-top: 1rem; color: var(--muted); font-size: .82rem; }

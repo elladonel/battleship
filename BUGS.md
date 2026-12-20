@@ -206,6 +206,29 @@ were reproduced in these checks.
 - **Fix:** Leave the selected difficulty unchanged on restart. The next match
   creates a fresh AI at that difficulty.
 
+### BUG-014 — Status and shot-log emoji appear blank in Safari
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Reported in Safari 26.6.2 on macOS 26.6.2. Fresh load,
+  Randomize, Start game, then fire once and wait for Devin’s reply. The
+  emoji are blank even though the adjoining text is visible.
+- **Finding:** The messages contain the emoji, but CSS preferred a bundled
+  COLRv1 font over the system fonts even without a color-font capability
+  check. The blank rendering was not reproduced in Playwright WebKit on Linux.
+- **Fix:** Prefer native emoji fonts, including Apple Color Emoji, and use
+  the bundled font only when the browser declares COLRv1 support.
+
+### BUG-015 — Two-digit shot-log numbers are clipped in Safari
+
+- **Status:** Fixed (pending GitHub Pages deployment)
+- **Observed:** Reported in Safari 26.6.2 on macOS 26.6.2. After 12 or more
+  shots, scroll either log past row 9. Only part of the marker is visible.
+- **Root cause:** The scrollable lists put markers outside each item and
+  allowed only a fixed indent. Playwright WebKit also clipped the leading
+  digits in rows 10 and up.
+- **Fix:** Use inside markers in both ordered lists so their full width is
+  part of the scrollable content.
+
 ## Changes
 
 ### CHANGE-001 — Made default Normal difficulty more approachable
