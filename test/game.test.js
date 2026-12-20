@@ -73,15 +73,20 @@ test('all AI levels can exhaust the grid without firing twice', () => {
   }
 });
 
-test('Normal hunts by parity, extends hits in line, and preserves unrelated hits', () => {
+test('Normal can keep hunting after a hit, extend hits in line, and preserve unrelated hits', () => {
   const ai = createAI();
   const board = createBoard();
+  const followUp = pick => {
+    const draws = [0.999, pick];
+    return () => draws.shift();
+  };
   placeShip(board, 'Devin Bots', 33);
   placeShip(board, 'Devin Review', 9, true);
   assert.equal(chooseShot(ai, () => 0.025), 2);
   recordShot(ai, fire(board, 9));
   recordShot(ai, fire(board, 33));
-  assert.equal(chooseShot(ai, () => 0.34), 34);
+  assert.equal(chooseShot(ai, () => 0), 0);
+  assert.equal(chooseShot(ai, followUp(0.34)), 34);
   recordShot(ai, fire(board, 34));
   assert.equal(chooseShot(ai, () => 0.999), 32);
   recordShot(ai, fire(board, 32));
@@ -89,7 +94,7 @@ test('Normal hunts by parity, extends hits in line, and preserves unrelated hits
   recordShot(ai, fire(board, 35));
   assert.deepEqual([...ai.hits], [9]);
   assert.equal(ai.remaining.has('Devin Bots'), false);
-  assert.equal(chooseShot(ai, () => 0), 8);
+  assert.equal(chooseShot(ai, followUp(0)), 8);
 });
 
 test('Hard favors aligned hits and finishes a ship without crossing sunk cells or misses', () => {
@@ -129,19 +134,24 @@ function shotsToSinkFleet(difficulty, boardSeed, shotSeed) {
   assert.fail(`${difficulty} did not sink the fleet`);
 }
 
-test('Hard averages fewer shots than Normal over 128 identical fleet layouts', t => {
+test('seeded matches keep Normal near 60 shots, between unchanged Hard and Easy', t => {
   const seeds = seededRandom(2026);
   const games = 128;
   let hard = 0;
   let normal = 0;
+  let easy = 0;
   for (let index = 0; index < games; index++) {
     const boardSeed = seeds() * 2 ** 32;
     const shotSeed = seeds() * 2 ** 32;
     hard += shotsToSinkFleet('hard', boardSeed, shotSeed);
     normal += shotsToSinkFleet('normal', boardSeed, shotSeed);
+    easy += shotsToSinkFleet('easy', boardSeed, shotSeed);
   }
-  t.diagnostic(`Average shots: Hard ${(hard / games).toFixed(2)}; Normal ${(normal / games).toFixed(2)}`);
-  assert.ok(hard < normal);
+  t.diagnostic(`Average shots: Hard ${(hard / games).toFixed(2)}; Normal ${(normal / games).toFixed(2)}; Easy ${(easy / games).toFixed(2)}`);
+  assert.equal(hard, 5530);
+  assert.equal(easy, 12262);
+  assert.ok(hard < normal && normal < easy);
+  assert.ok(normal / games >= 57 && normal / games <= 63);
 });
 
 test('turn guards reject repeat and out-of-phase actions; player can win', () => {
