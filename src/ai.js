@@ -15,6 +15,7 @@ for (const { name, length } of emptyBoard.fleet) {
 }
 
 const HIT_WEIGHT = 1 + 2 * CAL_FLEET.reduce((total, ship) => total + ship.length, 0);
+const NORMAL_FOLLOW_UP_SKIP_RATE = 0.7;
 
 export function createAI(difficulty = 'normal') {
   return {
@@ -77,7 +78,7 @@ export function chooseShot(ai, random = Math.random) {
   if (ai.difficulty === 'easy' || !untried.length) return randomItem(untried, random);
   if (ai.difficulty === 'hard') return randomItem(densityTargets(ai, untried), random);
   const targets = target(ai);
-  if (targets.length) return randomItem(targets, random);
+  if (targets.length && random() >= NORMAL_FOLLOW_UP_SKIP_RATE) return randomItem(targets, random);
   const spacing = Math.min(...ai.remaining.values());
   const hunt = untried.filter(cell => (Math.floor(cell / SIZE) + cell % SIZE) % spacing === 0);
   return randomItem(hunt.length ? hunt : untried, random);

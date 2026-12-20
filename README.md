@@ -25,7 +25,7 @@ Ships can touch but cannot overlap or extend beyond an edge. No cell can be targ
 
 - `src/board.js` owns fleet placement and hit/sink rules.
 - `src/game.js` controls setup, alternating turns, and game over. The winner is determined before another turn can begin.
-- `src/ai.js` sees only its own shots. Easy randomly picks untried cells. Normal hunts with a pattern based on the smallest ship still afloat. It then follows up near hits, favoring the ends of a line; a sink clears only that ship’s hits.
+- `src/ai.js` sees only its own shots. Easy randomly picks untried cells. Normal hunts with a pattern based on the smallest ship still afloat. It often keeps hunting after a hit instead of following up immediately. When it does follow up, it favors the ends of a line; a sink clears only that ship’s hits.
 - Hard scores each untried cell by how many placements of the remaining ships could cover it. It rules out known misses and sunk ships, gives extra weight to placements through unresolved hits, and randomly breaks ties.
 - `src/ui.js`, `index.html`, and `styles.css` provide the boards, placement preview, shot reports, and responsive layout. The AI takes its turn after a half-second pause.
 

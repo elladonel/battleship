@@ -205,3 +205,14 @@ were reproduced in these checks.
   along with the boards and AI state; Start game reads the selector.
 - **Fix:** Leave the selected difficulty unchanged on restart. The next match
   creates a fresh AI at that difficulty.
+
+### BUG-014 — Default Normal difficulty was too challenging
+
+- **Status:** Adjusted (pending GitHub Pages deployment)
+- **Observed:** The owner chose to make Normal more approachable while
+  keeping it as the default and leaving Easy and Hard unchanged.
+- **Change:** When a hit follow-up is available, Normal returns to its usual
+  hunt pattern 70% of the time. It keeps the hit for future turns and still
+  uses only its own shot results and the lengths of remaining ships.
+- **Verification:** Across 128 identical seeded fleet layouts, Normal went
+  from 49.52 to 61.04 shots on average. Hard remained at 43.20 and Easy at 95.80.
