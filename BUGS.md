@@ -1,8 +1,30 @@
 # Bug log
 
+## Summary
+
+All 15 bugs below are fixed and live on [GitHub Pages](https://elladonel.github.io/battleship/).
+
+| Bug | Problem | Fix |
+| --- | --- | --- |
+| [BUG-001](#bug-001--missing-favicon-on-github-pages) | Missing favicon (404) | [PR #3](https://github.com/elladonel/battleship/pull/3) |
+| [BUG-002](#bug-002--shot-on-i1-not-recalled) | Unintended shots from keyboard or mid-turn input | [PR #4](https://github.com/elladonel/battleship/pull/4) |
+| [BUG-003](#bug-003--no-restart-during-play) | No restart during play | [PR #4](https://github.com/elladonel/battleship/pull/4) |
+| [BUG-004](#bug-004--arrow-keys-do-not-navigate-until-a-board-cell-has-focus) | Arrow keys ignored until a cell has focus | [PR #4](https://github.com/elladonel/battleship/pull/4) |
+| [BUG-005](#bug-005--ignored-target-clicks-have-no-explanation) | Ignored clicks give no feedback | [PR #4](https://github.com/elladonel/battleship/pull/4) |
+| [BUG-006](#bug-006--clicking-cals-board-traps-arrow-navigation-during-battle) | Arrow navigation trapped on Cal's board | [PR #6](https://github.com/elladonel/battleship/pull/6) |
+| [BUG-007](#bug-007--placement-preview-stays-visible-after-the-pointer-leaves-a-cell) | Stale placement preview | [PR #6](https://github.com/elladonel/battleship/pull/6) |
+| [BUG-008](#bug-008--ships-disappear-in-forced-colors-mode) | Ships invisible in forced-colors mode | [PR #7](https://github.com/elladonel/battleship/pull/7) |
+| [BUG-009](#bug-009--ignored-shot-hint-appears-below-the-viewport-on-landscape-phones) | Hint off-screen on landscape phones | [PR #7](https://github.com/elladonel/battleship/pull/7) |
+| [BUG-010](#bug-010--randomize-drops-clicks-while-the-page-loads) | Randomize click lost while loading | [PR #10](https://github.com/elladonel/battleship/pull/10) |
+| [BUG-011](#bug-011--the-next-ship-is-not-announced-during-manual-placement) | Next ship not announced to screen readers | [PR #12](https://github.com/elladonel/battleship/pull/12) |
+| [BUG-012](#bug-012--setup-controls-can-lose-input-before-the-game-loads) | Setup clicks lost while loading | [PR #12](https://github.com/elladonel/battleship/pull/12) |
+| [BUG-013](#bug-013--restarting-a-match-resets-the-selected-difficulty) | Restart resets difficulty | [PR #14](https://github.com/elladonel/battleship/pull/14) |
+| [BUG-014](#bug-014--status-and-shot-log-emoji-appear-blank-in-safari) | Blank emoji in Safari | [PR #17](https://github.com/elladonel/battleship/pull/17) |
+| [BUG-015](#bug-015--two-digit-shot-log-numbers-are-clipped-in-safari) | Clipped shot-log numbers in Safari | [PR #17](https://github.com/elladonel/battleship/pull/17) |
+
 ## Playtest notes
 
-The Cal vs Devin release (`1a659f0`) was checked on GitHub Pages in Chrome:
+The first Cal vs Devin release (`1a659f0`, [PR #2](https://github.com/elladonel/battleship/pull/2)) was checked on GitHub Pages in Chrome:
 one Cal win on Easy and one Devin win each on Easy and Hard. Both end banners
 matched the winner. Each sinking report named the correct ship and side, and
 only that ship's tag was crossed out on its final hit. Play again reset both
@@ -22,7 +44,7 @@ were reproduced in these checks.
   default `/favicon.ico` at the site root. GitHub Pages returns HTTP 404 for it.
 - **Fix:** Declare an inline SVG favicon in `index.html` so Chrome can display
   the icon without requesting the missing root favicon.
-- **PR/commit:** Fixed in the round-one bug-fix commit that updates this entry.
+- **PR/commit:** [PR #3](https://github.com/elladonel/battleship/pull/3).
 
 ### BUG-002 — Shot on I1 not recalled
 
@@ -50,7 +72,7 @@ were reproduced in these checks.
   and touch shots. The visible shot logs let players review both sides’
   coordinates and outcomes, newest first, and clear on Play again. They do
   not record input method or recover earlier games.
-- **PR/commit:** Fixed in the shot-input commit that adds this entry.
+- **PR/commit:** [PR #4](https://github.com/elladonel/battleship/pull/4).
 
 ### BUG-003 — No restart during play
 
@@ -110,7 +132,7 @@ were reproduced in these checks.
 - **Fix:** Cal cells do not retain click focus or gain a tab stop during
   battle. Arrows from a focused Cal cell redirect to Devin’s last focused
   square. Placement and post-game inspection still use local navigation.
-- **PR/commit:** Playtest fixes commit.
+- **PR/commit:** [PR #6](https://github.com/elladonel/battleship/pull/6).
 
 ### BUG-007 — Placement preview stays visible after the pointer leaves a cell
 
@@ -125,7 +147,7 @@ were reproduced in these checks.
   clicked cell’s recorded focus as if it were keyboard focus.
 - **Fix:** Clear the pointer preview on cell exit and keep keyboard previews
   separate from mouse placement.
-- **PR/commit:** Playtest fixes commit.
+- **PR/commit:** [PR #6](https://github.com/elladonel/battleship/pull/6).
 
 ### BUG-008 — Ships disappear in forced-colors mode
 
@@ -139,7 +161,7 @@ were reproduced in these checks.
 - **Fix:** Use contrasting system colors for board states and the legend.
   Keep visible hit, miss and sink markers and give valid and invalid
   placement previews different borders.
-- **PR/commit:** Round-two playtest fixes commit.
+- **PR/commit:** [PR #7](https://github.com/elladonel/battleship/pull/7).
 
 ### BUG-009 — Ignored-shot hint appears below the viewport on landscape phones
 
@@ -153,7 +175,7 @@ were reproduced in these checks.
   and it cleared after 2.2 seconds.
 - **Fix:** Keep the live status message in a viewport-fixed, non-interactive
   toast for 4.5 seconds.
-- **PR/commit:** Round-two playtest fixes commit.
+- **PR/commit:** [PR #7](https://github.com/elladonel/battleship/pull/7).
 
 ### BUG-010 — Randomize drops clicks while the page loads
 
@@ -166,7 +188,7 @@ were reproduced in these checks.
   UI module built the grids and registered the click handler.
 - **Fix:** Queue the click on the button immediately, show “Randomize queued…”,
   then place the fleet once initialization finishes.
-- **PR/commit:** Round-three playtest fix commit.
+- **PR/commit:** [PR #10](https://github.com/elladonel/battleship/pull/10).
 
 ### BUG-011 — The next ship is not announced during manual placement
 
@@ -178,6 +200,7 @@ were reproduced in these checks.
 - **Fix:** Put the heading and instruction in one atomic, polite status region
   so changes include the next ship’s name and length. Verified in Chrome’s
   accessibility tree, not with a screen reader.
+- **PR/commit:** [PR #12](https://github.com/elladonel/battleship/pull/12).
 
 ### BUG-012 — Setup controls can lose input before the game loads
 
@@ -195,6 +218,7 @@ were reproduced in these checks.
   game queued and reset earlier actions; Clear and Start game stayed disabled
   while loading and became available after fleet placement; difficulty
   stayed disabled while loading and was selectable once the boards appeared.
+- **PR/commit:** [PR #12](https://github.com/elladonel/battleship/pull/12).
 
 ### BUG-013 — Restarting a match resets the selected difficulty
 
@@ -205,6 +229,7 @@ were reproduced in these checks.
   along with the boards and AI state; Start game reads the selector.
 - **Fix:** Leave the selected difficulty unchanged on restart. The next match
   creates a fresh AI at that difficulty.
+- **PR/commit:** [PR #14](https://github.com/elladonel/battleship/pull/14).
 
 ### BUG-014 — Status and shot-log emoji appear blank in Safari
 
@@ -217,6 +242,7 @@ were reproduced in these checks.
   check. The blank rendering was not reproduced in Playwright WebKit on Linux.
 - **Fix:** Prefer native emoji fonts, including Apple Color Emoji, and use
   the bundled font only when the browser declares COLRv1 support.
+- **PR/commit:** [PR #17](https://github.com/elladonel/battleship/pull/17).
 
 ### BUG-015 — Two-digit shot-log numbers are clipped in Safari
 
@@ -228,6 +254,7 @@ were reproduced in these checks.
   digits in rows 10 and up.
 - **Fix:** Use inside markers in both ordered lists so their full width is
   part of the scrollable content.
+- **PR/commit:** [PR #17](https://github.com/elladonel/battleship/pull/17).
 
 ## Changes
 
@@ -241,3 +268,4 @@ were reproduced in these checks.
   uses only its own shot results and the lengths of remaining ships.
 - **Verification:** Across 128 identical seeded fleet layouts, Normal went
   from 49.52 to 61.04 shots on average. Hard remained at 43.20 and Easy at 95.80.
+- **PR/commit:** [PR #16](https://github.com/elladonel/battleship/pull/16).
